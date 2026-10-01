@@ -6,6 +6,7 @@ const app = express();
 
 app.use(express.json());
 app.use(express.static("public"));
+app.use("/api/rooms", require("./routes/roomRoutes"));
 
 // test route to check the database connection
 app.get("/api/test", async (req, res) => {
