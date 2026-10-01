@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register | Innova Hotel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/inner.css" />
+    <link rel="stylesheet" href="css/auth.css" />
+  </head>
+  <body class="inner">
+    <!-- Navbar -->
+    <header class="navbar solid" id="navbar">
+      <a href="index.html" class="logo">INNOVA<span>LUXURY HOTEL</span></a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="rooms.html">Rooms</a>
+        <a href="services.html">Services</a>
+        <a href="about.html">About</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="contact.html">Contact</a>
+        <a href="login.html" class="mobile-only">Login</a>
+        <a href="register.html" class="mobile-only active">Register</a>
+      </nav>
+
+      <div class="auth-buttons">
+        <a href="login.html" class="link-login">Login</a>
+        <a href="register.html" class="btn btn-gold">Register</a>
+      </div>
+
+      <button class="menu-toggle" id="menuToggle">&#9776;</button>
+    </header>
+
+    <main class="auth-wrap">
+      <!-- Left image panel -->
+      <section class="auth-side">
+        <div class="auth-side-text">
+          <p class="tagline">Join Innova</p>
+          <h2>Book faster. Stay better.</h2>
+          <p>Create a free account to book rooms, track your stay and request hotel services.</p>
+        </div>
+      </section>
+
+      <!-- Form -->
+      <section class="auth-main">
+        <div class="auth-box">
+          <p class="tagline dark">Register</p>
+          <h1>Create your account</h1>
+          <p class="auth-sub">It takes less than a minute.</p>
+
+          <div class="form-message" id="formMessage"></div>
+
+          <form id="registerForm" novalidate>
+            <div class="field">
+              <label for="name">Full Name</label>
+              <input type="text" id="name" placeholder="Your full name" />
+              <span class="error" id="nameError"></span>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="you@example.com" />
+                <span class="error" id="emailError"></span>
+              </div>
+              <div class="field">
+                <label for="phone">Phone</label>
+                <input type="tel" id="phone" placeholder="10-digit number" maxlength="10" />
+                <span class="error" id="phoneError"></span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="password">Password</label>
+                <div class="pass-wrap">
+                  <input type="password" id="password" placeholder="Min 6 characters" />
+                  <button type="button" class="pass-toggle" data-target="password">Show</button>
+                </div>
+                <span class="error" id="passwordError"></span>
+              </div>
+              <div class="field">
+                <label for="confirmPassword">Confirm Password</label>
+                <div class="pass-wrap">
+                  <input type="password" id="confirmPassword" placeholder="Repeat password" />
+                  <button type="button" class="pass-toggle" data-target="confirmPassword">Show</button>
+                </div>
+                <span class="error" id="confirmPasswordError"></span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-gold auth-btn">Create Account</button>
+          </form>
+
+          <p class="auth-switch">
+            Already have an account? <a href="login.html">Login</a>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
+  </body>
+</html>
