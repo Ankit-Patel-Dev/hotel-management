@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rooms &amp; Suites | Innova Hotel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!-- Navbar (solid on inner pages) -->
+    <header class="navbar solid" id="navbar">
+      <a href="index.html" class="logo">INNOVA<span>LUXURY HOTEL</span></a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="rooms.html" class="active">Rooms</a>
+        <a href="services.html">Services</a>
+        <a href="about.html">About</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="contact.html">Contact</a>
+        <a href="login.html" class="mobile-only">Login</a>
+        <a href="register.html" class="mobile-only">Register</a>
+      </nav>
+
+      <div class="auth-buttons">
+        <a href="login.html" class="link-login">Login</a>
+        <a href="register.html" class="btn btn-gold">Register</a>
+      </div>
+
+      <button class="menu-toggle" id="menuToggle">&#9776;</button>
+    </header>
+
+    <!-- Page banner -->
+    <section class="page-banner">
+      <p class="tagline">Accommodation</p>
+      <h1>Rooms &amp; Suites</h1>
+      <p>Find the space that suits your stay.</p>
+    </section>
+
+    <!-- Search strip -->
+    <form class="room-search" action="rooms.html" method="get">
+      <div class="field">
+        <label>Check-in</label>
+        <input type="date" name="checkin" id="checkin" />
+      </div>
+      <div class="field">
+        <label>Check-out</label>
+        <input type="date" name="checkout" id="checkout" />
+      </div>
+      <div class="field">
+        <label>Guests</label>
+        <select name="guests" id="guests">
+          <option value="1">1 Guest</option>
+          <option value="2">2 Guests</option>
+          <option value="3">3 Guests</option>
+          <option value="4">4 Guests</option>
+          <option value="5">5 Guests</option>
+          <option value="6">6 Guests</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-gold">Search</button>
+    </form>
+
+    <!-- Rooms list -->
+    <section class="section rooms-page">
+      <div class="filter-bar">
+        <button class="filter-btn active" data-type="all">All</button>
+        <button class="filter-btn" data-type="standard">Standard</button>
+        <button class="filter-btn" data-type="deluxe">Deluxe</button>
+        <button class="filter-btn" data-type="executive">Executive Suite</button>
+        <button class="filter-btn" data-type="presidential">Presidential Suite</button>
+      </div>
+
+      <div class="cards">
+        <div class="card room-card" data-type="standard" data-capacity="2">
+          <div class="card-img standard"></div>
+          <div class="card-body">
+            <h3>Standard Room</h3>
+            <p class="meta">Up to 2 guests &middot; AC &middot; Free Wi-Fi</p>
+            <p class="price">&#8377;6,000 <span>/ night</span></p>
+            <a href="room-details.html?type=standard" class="card-link room-link">View Details &rarr;</a>
+          </div>
+        </div>
+
+        <div class="card room-card" data-type="deluxe" data-capacity="2">
+          <div class="card-img deluxe"></div>
+          <div class="card-body">
+            <h3>Deluxe Room</h3>
+            <p class="meta">Up to 2 guests &middot; Balcony &middot; City View</p>
+            <p class="price">&#8377;9,500 <span>/ night</span></p>
+            <a href="room-details.html?type=deluxe" class="card-link room-link">View Details &rarr;</a>
+          </div>
+        </div>
+
+        <div class="card room-card" data-type="executive" data-capacity="4">
+          <div class="card-img ExecutiveSuite"></div>
+          <div class="card-body">
+            <h3>Executive Suite</h3>
+            <p class="meta">Up to 4 guests &middot; Living Area &middot; Premium</p>
+            <p class="price">&#8377;15,000 <span>/ night</span></p>
+            <a href="room-details.html?type=executive" class="card-link room-link">View Details &rarr;</a>
+          </div>
+        </div>
+
+        <div class="card room-card" data-type="presidential" data-capacity="6">
+          <div class="card-img PresidentialSuite"></div>
+          <div class="card-body">
+            <h3>Presidential Suite</h3>
+            <p class="meta">Up to 6 guests &middot; Living Area &middot; Private Dining &middot; Workspace</p>
+            <p class="price">&#8377;25,000 <span>/ night</span></p>
+            <a href="room-details.html?type=presidential" class="card-link room-link">View Details &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <p class="no-rooms" id="noRooms">No rooms match your search. Try fewer guests or another type.</p>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-grid">
+        <div>
+          <h3 class="footer-logo">INNOVA</h3>
+          <p>A comfortable and elegant stay in the heart of Prayagraj.</p>
+        </div>
+        <div>
+          <h4>Quick Links</h4>
+          <a href="rooms.html">Rooms</a>
+          <a href="services.html">Services</a>
+          <a href="gallery.html">Gallery</a>
+          <a href="contact.html">Contact</a>
+        </div>
+        <div>
+          <h4>Account</h4>
+          <a href="login.html">Login</a>
+          <a href="register.html">Register</a>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <p>Prayagraj, Uttar Pradesh</p>
+          <p>+91 98765 43210</p>
+          <p>info@innovahotel.com</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        &copy; 2026 Innova Hotel &middot; Team Innova, IERT Prayagraj
+      </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="js/rooms.js"></script>
+  </body>
+</html>
