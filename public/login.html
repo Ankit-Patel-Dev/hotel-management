@@ -39,7 +39,6 @@
     </header>
 
     <main class="auth-wrap">
-      <!-- Left image panel -->
       <section class="auth-side">
         <div class="auth-side-text">
           <p class="tagline">Welcome Back</p>
@@ -48,22 +47,19 @@
         </div>
       </section>
 
-      <!-- Form -->
       <section class="auth-main">
         <div class="auth-box">
-          <p class="tagline dark">Login</p>
+          <p class="tagline dark">Guest Login</p>
           <h1>Sign in to your account</h1>
-          <p class="auth-sub">
-            Guests, staff and admins all sign in here.
-          </p>
+          <p class="auth-sub">Use the email you registered with.</p>
 
           <div class="form-message" id="formMessage"></div>
 
           <form id="loginForm" novalidate>
             <div class="field">
-              <label for="loginId">Email or Username</label>
-              <input type="text" id="loginId" placeholder="you@example.com" />
-              <span class="error" id="loginIdError"></span>
+              <label for="email">Email</label>
+              <input type="email" id="email" placeholder="you@example.com" />
+              <span class="error" id="emailError"></span>
             </div>
 
             <div class="field">
@@ -80,6 +76,9 @@
 
           <p class="auth-switch">
             New to Innova? <a href="register.html">Create an account</a>
+          </p>
+          <p class="auth-other">
+            Hotel staff? <a href="staff-login.html">Staff login</a>
           </p>
         </div>
       </section>

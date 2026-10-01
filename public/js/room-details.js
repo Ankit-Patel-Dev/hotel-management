@@ -149,7 +149,20 @@ checkinInput.min = todayDate;
 checkoutInput.min = todayDate;
 
 // Book Now (for now it checks the dates and goes to login)
-bookBtn.addEventListener("click", function () {
+// bookBtn.addEventListener("click", function () {
+//     if (!checkinInput.value || !checkoutInput.value) {
+//         alert("Please select check-in and check-out dates.");
+//         return;
+//     }
+//     if (new Date(checkoutInput.value) <= new Date(checkinInput.value)) {
+//         alert("Check-out must be after check-in.");
+//         return;
+//     }
+//     window.location.href = "login.html";
+// });
+
+// Book Now: check dates, then check login
+bookBtn.addEventListener("click", async function () {
     if (!checkinInput.value || !checkoutInput.value) {
         alert("Please select check-in and check-out dates.");
         return;
@@ -158,7 +171,30 @@ bookBtn.addEventListener("click", function () {
         alert("Check-out must be after check-in.");
         return;
     }
-    window.location.href = "login.html";
+
+    try {
+        const response = await fetch("/api/auth/me");
+        const data = await response.json();
+
+        // not logged in: go to login, then come back to this room with the same dates
+        if (!data.loggedIn) {
+            const back = "room-details.html?id=" + typeId +
+                "&checkin=" + checkinInput.value +
+                "&checkout=" + checkoutInput.value +
+                "&guests=" + guestsSelect.value;
+            window.location.href = "login.html?next=" + encodeURIComponent(back);
+            return;
+        }
+
+        if (data.user.role !== "customer") {
+            alert("Please login with a guest account to book a room.");
+            return;
+        }
+
+        alert("Booking will be created in the next step.");
+    } catch (err) {
+        alert("Could not reach the server.");
+    }
 });
 
 // the "other rooms" cards at the bottom
