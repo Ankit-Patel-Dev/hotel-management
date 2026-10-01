@@ -11,8 +11,9 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/inner.css" />
   </head>
-  <body>
+  <body class="inner">
     <!-- Navbar -->
     <header class="navbar solid" id="navbar">
       <a href="index.html" class="logo">INNOVA<span>LUXURY HOTEL</span></a>
@@ -52,6 +53,22 @@
 
         <h3 class="details-sub">Amenities</h3>
         <ul class="amenities" id="roomAmenities"></ul>
+
+        <h3 class="details-sub">Good to Know</h3>
+        <div class="policy-grid">
+          <div class="policy">
+            <h4>Check-in</h4>
+            <p>From 2:00 PM</p>
+          </div>
+          <div class="policy">
+            <h4>Check-out</h4>
+            <p>Until 11:00 AM</p>
+          </div>
+          <div class="policy">
+            <h4>ID Proof</h4>
+            <p>Required at arrival</p>
+          </div>
+        </div>
       </div>
 
       <!-- Booking box -->
@@ -82,6 +99,12 @@
         <p class="book-note">Login is required to confirm a booking.</p>
       </aside>
     </main>
+
+    <!-- Other rooms -->
+    <section class="related">
+      <h2>Other Rooms You May Like</h2>
+      <div class="related-grid" id="relatedRooms"></div>
+    </section>
 
     <!-- Footer -->
     <footer class="footer">

@@ -11,9 +11,10 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/inner.css" />
   </head>
-  <body>
-    <!-- Navbar (solid on inner pages) -->
+  <body class="inner">
+    <!-- Navbar -->
     <header class="navbar solid" id="navbar">
       <a href="index.html" class="logo">INNOVA<span>LUXURY HOTEL</span></a>
 
@@ -36,7 +37,7 @@
       <button class="menu-toggle" id="menuToggle">&#9776;</button>
     </header>
 
-    <!-- Page banner -->
+    <!-- Banner -->
     <section class="page-banner">
       <p class="tagline">Accommodation</p>
       <h1>Rooms &amp; Suites</h1>
@@ -77,49 +78,115 @@
         <button class="filter-btn" data-type="presidential">Presidential Suite</button>
       </div>
 
-      <div class="cards">
-        <div class="card room-card" data-type="standard" data-capacity="2">
+      <div class="room-list">
+        <!-- Standard -->
+        <article class="room-row room-card" data-type="standard" data-capacity="2">
           <div class="card-img standard"></div>
-          <div class="card-body">
+          <div class="room-info">
+            <p class="room-tag">Comfort Essentials</p>
             <h3>Standard Room</h3>
-            <p class="meta">Up to 2 guests &middot; AC &middot; Free Wi-Fi</p>
-            <p class="price">&#8377;6,000 <span>/ night</span></p>
-            <a href="room-details.html?type=standard" class="card-link room-link">View Details &rarr;</a>
+            <p class="room-desc">
+              A calm, well-kept room with everything needed for a comfortable stay.
+            </p>
+            <ul class="chips">
+              <li>2 Guests</li>
+              <li>28 sq m</li>
+              <li>Queen Bed</li>
+              <li>Free Wi-Fi</li>
+              <li>AC</li>
+            </ul>
+            <div class="room-foot">
+              <p class="price">&#8377;6,000 <span>/ night</span></p>
+              <div class="room-actions">
+                <a href="room-details.html?type=standard" class="btn btn-outline-dark room-link">Details</a>
+                <a href="room-details.html?type=standard" class="btn btn-gold room-link">Book Now</a>
+              </div>
+            </div>
           </div>
-        </div>
+        </article>
 
-        <div class="card room-card" data-type="deluxe" data-capacity="2">
+        <!-- Deluxe -->
+        <article class="room-row room-card" data-type="deluxe" data-capacity="2">
           <div class="card-img deluxe"></div>
-          <div class="card-body">
+          <div class="room-info">
+            <p class="room-tag">Balcony and City View</p>
             <h3>Deluxe Room</h3>
-            <p class="meta">Up to 2 guests &middot; Balcony &middot; City View</p>
-            <p class="price">&#8377;9,500 <span>/ night</span></p>
-            <a href="room-details.html?type=deluxe" class="card-link room-link">View Details &rarr;</a>
+            <p class="room-desc">
+              A spacious room with a private balcony, soft lighting and a work desk.
+            </p>
+            <ul class="chips">
+              <li>2 Guests</li>
+              <li>38 sq m</li>
+              <li>King Bed</li>
+              <li>Balcony</li>
+              <li>Mini Bar</li>
+            </ul>
+            <div class="room-foot">
+              <p class="price">&#8377;9,500 <span>/ night</span></p>
+              <div class="room-actions">
+                <a href="room-details.html?type=deluxe" class="btn btn-outline-dark room-link">Details</a>
+                <a href="room-details.html?type=deluxe" class="btn btn-gold room-link">Book Now</a>
+              </div>
+            </div>
           </div>
-        </div>
+        </article>
 
-        <div class="card room-card" data-type="executive" data-capacity="4">
+        <!-- Executive -->
+        <article class="room-row room-card" data-type="executive" data-capacity="4">
           <div class="card-img ExecutiveSuite"></div>
-          <div class="card-body">
+          <div class="room-info">
+            <p class="room-tag">Space to Live and Work</p>
             <h3>Executive Suite</h3>
-            <p class="meta">Up to 4 guests &middot; Living Area &middot; Premium</p>
-            <p class="price">&#8377;15,000 <span>/ night</span></p>
-            <a href="room-details.html?type=executive" class="card-link room-link">View Details &rarr;</a>
+            <p class="room-desc">
+              A premium suite with a separate living area for families and business guests.
+            </p>
+            <ul class="chips">
+              <li>4 Guests</li>
+              <li>60 sq m</li>
+              <li>Living Area</li>
+              <li>Bathtub</li>
+              <li>Breakfast</li>
+            </ul>
+            <div class="room-foot">
+              <p class="price">&#8377;15,000 <span>/ night</span></p>
+              <div class="room-actions">
+                <a href="room-details.html?type=executive" class="btn btn-outline-dark room-link">Details</a>
+                <a href="room-details.html?type=executive" class="btn btn-gold room-link">Book Now</a>
+              </div>
+            </div>
           </div>
-        </div>
+        </article>
 
-        <div class="card room-card" data-type="presidential" data-capacity="6">
+        <!-- Presidential -->
+        <article class="room-row room-card" data-type="presidential" data-capacity="6">
           <div class="card-img PresidentialSuite"></div>
-          <div class="card-body">
+          <div class="room-info">
+            <p class="room-tag">Our Finest Suite</p>
             <h3>Presidential Suite</h3>
-            <p class="meta">Up to 6 guests &middot; Living Area &middot; Private Dining &middot; Workspace</p>
-            <p class="price">&#8377;25,000 <span>/ night</span></p>
-            <a href="room-details.html?type=presidential" class="card-link room-link">View Details &rarr;</a>
+            <p class="room-desc">
+              The most luxurious stay we offer, with private dining and personal service.
+            </p>
+            <ul class="chips">
+              <li>6 Guests</li>
+              <li>110 sq m</li>
+              <li>Private Dining</li>
+              <li>Workspace</li>
+              <li>Butler Service</li>
+            </ul>
+            <div class="room-foot">
+              <p class="price">&#8377;25,000 <span>/ night</span></p>
+              <div class="room-actions">
+                <a href="room-details.html?type=presidential" class="btn btn-outline-dark room-link">Details</a>
+                <a href="room-details.html?type=presidential" class="btn btn-gold room-link">Book Now</a>
+              </div>
+            </div>
           </div>
-        </div>
+        </article>
       </div>
 
-      <p class="no-rooms" id="noRooms">No rooms match your search. Try fewer guests or another type.</p>
+      <p class="no-rooms" id="noRooms">
+        No rooms match your search. Try fewer guests or another type.
+      </p>
     </section>
 
     <!-- Footer -->
