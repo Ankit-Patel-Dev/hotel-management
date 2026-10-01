@@ -32,13 +32,33 @@ function showMessage(text, type) {
     box.textContent = text;
 }
 
+// send JSON to the server with fetch()
+async function postJson(url, data) {
+    const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+    });
+    const body = await response.json().catch(function () { return {}; });
+    return { ok: response.ok, body: body };
+}
+
+// page to open after login (set by the Book Now button), only simple local pages
+function getNext() {
+    const next = new URLSearchParams(window.location.search).get("next");
+    if (next && /^[A-Za-z0-9_\-\/]+\.html(\?[A-Za-z0-9_=&\-]*)?$/.test(next)) {
+        return next;
+    }
+    return null;
+}
+
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // ---------- Guest login ----------
 const loginForm = document.getElementById("loginForm");
 
 if (loginForm) {
-    loginForm.addEventListener("submit", function (e) {
+    loginForm.addEventListener("submit", async function (e) {
         e.preventDefault();
         clearErrors(loginForm);
 
@@ -56,8 +76,21 @@ if (loginForm) {
         }
         if (!ok) return;
 
-        // Phase 6: send email and password to /api/auth/login with fetch()
-        showMessage("Form is valid. Login will work once the backend is connected.", "success-box");
+        const button = loginForm.querySelector("button[type=submit]");
+        button.disabled = true;
+
+        try {
+            const result = await postJson("/api/auth/login", { email: email, password: password });
+            if (result.ok) {
+                window.location.href = getNext() || "/" + result.body.redirect;
+            } else {
+                showMessage(result.body.error || "Login failed.", "error-box");
+                button.disabled = false;
+            }
+        } catch (err) {
+            showMessage("Could not reach the server.", "error-box");
+            button.disabled = false;
+        }
     });
 }
 
@@ -65,7 +98,7 @@ if (loginForm) {
 const staffForm = document.getElementById("staffLoginForm");
 
 if (staffForm) {
-    staffForm.addEventListener("submit", function (e) {
+    staffForm.addEventListener("submit", async function (e) {
         e.preventDefault();
         clearErrors(staffForm);
 
@@ -86,8 +119,21 @@ if (staffForm) {
         }
         if (!ok) return;
 
-        // Phase 6: send username and password to /api/auth/staff-login with fetch()
-        showMessage("Form is valid. Staff login will work once the backend is connected.", "success-box");
+        const button = staffForm.querySelector("button[type=submit]");
+        button.disabled = true;
+
+        try {
+            const result = await postJson("/api/auth/staff-login", { username: username, password: password });
+            if (result.ok) {
+                window.location.href = "/" + result.body.redirect;
+            } else {
+                showMessage(result.body.error || "Login failed.", "error-box");
+                button.disabled = false;
+            }
+        } catch (err) {
+            showMessage("Could not reach the server.", "error-box");
+            button.disabled = false;
+        }
     });
 }
 
@@ -95,7 +141,7 @@ if (staffForm) {
 const registerForm = document.getElementById("registerForm");
 
 if (registerForm) {
-    registerForm.addEventListener("submit", function (e) {
+    registerForm.addEventListener("submit", async function (e) {
         e.preventDefault();
         clearErrors(registerForm);
 
@@ -128,7 +174,24 @@ if (registerForm) {
         }
         if (!ok) return;
 
-        // Phase 6: send name, email, phone, password to /api/auth/register with fetch()
-        showMessage("Form is valid. Registration will save to MySQL once the backend is connected.", "success-box");
+        const button = registerForm.querySelector("button[type=submit]");
+        button.disabled = true;
+
+        try {
+            const result = await postJson("/api/auth/register", {
+                name: name, email: email, phone: phone, password: password
+            });
+
+            if (result.ok) {
+                showMessage(result.body.message + " Redirecting to login...", "success-box");
+                setTimeout(function () { window.location.href = "login.html"; }, 1500);
+            } else {
+                showMessage(result.body.error || "Registration failed.", "error-box");
+                button.disabled = false;
+            }
+        } catch (err) {
+            showMessage("Could not reach the server.", "error-box");
+            button.disabled = false;
+        }
     });
 }
