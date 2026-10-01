@@ -19,7 +19,17 @@ body.inner { padding-top: var(--nav-h); }
     color: white;
     padding: 70px 20px 120px;
     background:
-        linear-gradient(rgba(13, 21, 38, 0.85), rgba(13, 21, 38, 0.85)),
+        linear-gradient(rgba(13, 21, 38, 0.6), rgba(13, 21, 38, 0.75)),
+        linear-gradient(135deg, #3a506b, #0d1526);
+    background-size: cover;
+    background-position: center;
+}
+
+/* a separate class for each page's image */
+.banner-rooms {
+    background:
+        linear-gradient(rgba(13, 21, 38, 0.6), rgba(13, 21, 38, 0.75)),
+        url("../images/hotel/rooms-banner.jpg") center / cover no-repeat,
         linear-gradient(135deg, #3a506b, #0d1526);
 }
 
