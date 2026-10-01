@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Bookings | Innova Hotel</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/inner.css" />
+  </head>
+  <body class="inner" data-roles="customer">
+    <header class="navbar solid" id="navbar">
+      <a href="/index.html" class="logo">INNOVA<span>LUXURY HOTEL</span></a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="/index.html">Home</a>
+        <a href="/rooms.html">Rooms</a>
+        <a href="/customer/my-bookings.html" class="active">My Bookings</a>
+        <a href="/login.html" class="mobile-only">Login</a>
+        <a href="/register.html" class="mobile-only">Register</a>
+      </nav>
+
+      <div class="auth-buttons">
+        <a href="/login.html" class="link-login">Login</a>
+        <a href="/register.html" class="btn btn-gold">Register</a>
+      </div>
+
+      <button class="menu-toggle" id="menuToggle">&#9776;</button>
+    </header>
+
+    <section class="page-banner">
+      <p class="tagline">My Account</p>
+      <h1>My Bookings</h1>
+      <p id="welcome">Your reservations at Innova Hotel</p>
+    </section>
+
+    <section class="section my-bookings">
+      <div id="bookingList"><p class="no-rooms" style="display:block">Loading...</p></div>
+      <p class="center" style="margin-top: 30px">
+        <a href="/rooms.html" class="btn btn-gold">Book Another Room</a>
+      </p>
+    </section>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/guard.js"></script>
+    <script src="../js/room-info.js"></script>
+    <script src="../js/bookings.js"></script>
+  </body>
+</html>
