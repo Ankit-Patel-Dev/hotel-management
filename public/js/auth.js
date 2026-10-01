@@ -32,7 +32,9 @@ function showMessage(text, type) {
     box.textContent = text;
 }
 
-// ---------- Login form ----------
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// ---------- Guest login ----------
 const loginForm = document.getElementById("loginForm");
 
 if (loginForm) {
@@ -40,12 +42,12 @@ if (loginForm) {
         e.preventDefault();
         clearErrors(loginForm);
 
-        const loginId = document.getElementById("loginId").value.trim();
+        const email = document.getElementById("email").value.trim();
         const password = document.getElementById("password").value;
         let ok = true;
 
-        if (loginId === "") {
-            showError("loginId", "Enter your email or username.");
+        if (!emailPattern.test(email)) {
+            showError("email", "Enter a valid email address.");
             ok = false;
         }
         if (password === "") {
@@ -54,8 +56,38 @@ if (loginForm) {
         }
         if (!ok) return;
 
-        // Phase 6: send loginId and password to /api/auth/login with fetch()
+        // Phase 6: send email and password to /api/auth/login with fetch()
         showMessage("Form is valid. Login will work once the backend is connected.", "success-box");
+    });
+}
+
+// ---------- Staff login ----------
+const staffForm = document.getElementById("staffLoginForm");
+
+if (staffForm) {
+    staffForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        clearErrors(staffForm);
+
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+        let ok = true;
+
+        if (username === "") {
+            showError("username", "Enter your username.");
+            ok = false;
+        } else if (username.includes("@")) {
+            showError("username", "Staff sign in with a username, not an email.");
+            ok = false;
+        }
+        if (password === "") {
+            showError("password", "Enter your password.");
+            ok = false;
+        }
+        if (!ok) return;
+
+        // Phase 6: send username and password to /api/auth/staff-login with fetch()
+        showMessage("Form is valid. Staff login will work once the backend is connected.", "success-box");
     });
 }
 
@@ -78,7 +110,7 @@ if (registerForm) {
             showError("name", "Enter your full name.");
             ok = false;
         }
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        if (!emailPattern.test(email)) {
             showError("email", "Enter a valid email address.");
             ok = false;
         }
