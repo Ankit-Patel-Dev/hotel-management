@@ -431,3 +431,34 @@ body.inner { padding-top: var(--nav-h); }
     .amenities { grid-template-columns: minmax(0, 1fr); }
     .section.rooms-page { padding: 50px 15px 70px; }
 }
+/* availability */
+.chips li.chip-avail {
+    background: #eaf6ee;
+    border-color: #cfe8d8;
+    color: #1f6b41;
+}
+
+.chips li.chip-avail.none {
+    background: #fdecea;
+    border-color: #f3c9c4;
+    color: #8e271c;
+}
+
+.btn.sold-out {
+    background: #eee;
+    border-color: #ddd;
+    color: #999;
+    cursor: not-allowed;
+}
+
+.avail-text { font-size: 13px; margin-bottom: 15px; }
+.avail-text.ok { color: #1f6b41; }
+.avail-text.none { color: #c0392b; }
+
+.book-btn:disabled {
+    background: #ccc;
+    border-color: #ccc;
+    cursor: not-allowed;
+}
+
+.room-list .no-rooms { margin-top: 0; }

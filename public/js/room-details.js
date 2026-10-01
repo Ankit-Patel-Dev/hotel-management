@@ -1,138 +1,155 @@
-// static room data (in Phase 5 this comes from MySQL through the API)
-const rooms = {
-    standard: {
-        name: "Standard Room",
-        tagline: "Comfort Essentials",
-        price: 6000,
-        capacity: 2,
-        size: "28 sq m",
-        bed: "Queen Bed",
-        floor: "Floors 1-2",
-        image: "images/rooms/standard.jpg",
-        fallback: "linear-gradient(135deg, #4a5d7e, #1c2b4a)",
-        desc: "A calm, well-kept room with everything needed for a comfortable stay. Ideal for solo travellers and couples visiting for work or a short break.",
-        amenities: ["Air conditioning", "Free Wi-Fi", "Flat-screen TV", "Daily housekeeping", "Attached bathroom", "Tea and coffee maker"]
-    },
-    deluxe: {
-        name: "Deluxe Room",
-        tagline: "Balcony and City View",
-        price: 9500,
-        capacity: 2,
-        size: "38 sq m",
-        bed: "King Bed",
-        floor: "Floors 2-3",
-        image: "images/rooms/deluxe.jpg",
-        fallback: "linear-gradient(135deg, #6b5b45, #2b2118)",
-        desc: "A spacious room with a private balcony and a view of the city. Soft lighting, a work desk and a premium bathroom make it a favourite for longer stays.",
-        amenities: ["Private balcony", "Air conditioning", "Free Wi-Fi", "Smart TV", "Work desk", "Mini bar", "Premium toiletries"]
-    },
-    executive: {
-        name: "Executive Suite",
-        tagline: "Space to Live and Work",
-        price: 15000,
-        capacity: 4,
-        size: "60 sq m",
-        bed: "King Bed + Sofa Bed",
-        floor: "Floor 3",
-        image: "images/rooms/executive.jpg",
-        fallback: "linear-gradient(135deg, #3d5a52, #14262b)",
-        desc: "A premium suite with a separate living area, ideal for families and business guests. Enjoy extra space, modern amenities and priority service.",
-        amenities: ["Separate living area", "Air conditioning", "Free Wi-Fi", "Smart TV", "Mini bar", "Bathtub", "Complimentary breakfast", "Priority room service"]
-    },
-    presidential: {
-        name: "Presidential Suite",
-        tagline: "Our Finest Suite",
-        price: 25000,
-        capacity: 6,
-        size: "110 sq m",
-        bed: "King Bed + 2 Twin Beds",
-        floor: "Floor 4",
-        image: "images/rooms/presidential.jpg",
-        fallback: "linear-gradient(135deg, #5a3d4a, #26141b)",
-        desc: "The most luxurious stay we offer. A large living area, private dining space and a dedicated workspace, with personal service throughout your visit.",
-        amenities: ["Private dining area", "Dedicated workspace", "Large living area", "Air conditioning", "Free Wi-Fi", "Smart TV", "Jacuzzi bathtub", "Complimentary breakfast", "Airport pickup", "24/7 butler service"]
-    }
-};
-
-// find which room to show from the URL (?type=deluxe)
 const params = new URLSearchParams(window.location.search);
-const type = params.get("type");
-const room = rooms[type] || rooms.standard;
+const typeId = params.get("id");
 
-// fill the page
-document.title = room.name + " | Innova Hotel";
-document.getElementById("roomName").textContent = room.name;
-document.getElementById("roomTagline").textContent = room.tagline;
-document.getElementById("roomDesc").textContent = room.desc;
-document.getElementById("roomPrice").textContent = "\u20B9" + room.price.toLocaleString("en-IN");
-document.getElementById("roomImage").style.backgroundImage =
-    "url('" + room.image + "'), " + room.fallback;
-
-document.getElementById("roomFacts").innerHTML =
-    "<span>" + room.size + "</span>" +
-    "<span>Up to " + room.capacity + " guests</span>" +
-    "<span>" + room.bed + "</span>" +
-    "<span>" + room.floor + "</span>";
-
-const amenitiesList = document.getElementById("roomAmenities");
-room.amenities.forEach(function (item) {
-    const li = document.createElement("li");
-    li.textContent = item;
-    amenitiesList.appendChild(li);
-});
-
-// guest dropdown goes up to the room capacity
-const guestsSelect = document.getElementById("guests");
-for (let i = 1; i <= room.capacity; i++) {
-    const option = document.createElement("option");
-    option.value = i;
-    option.textContent = i + (i === 1 ? " Guest" : " Guests");
-    guestsSelect.appendChild(option);
-}
-
-// fill dates and guests sent from the previous page
 const checkinInput = document.getElementById("checkin");
 const checkoutInput = document.getElementById("checkout");
-
-if (params.get("checkin")) checkinInput.value = params.get("checkin");
-if (params.get("checkout")) checkoutInput.value = params.get("checkout");
-if (params.get("guests") && parseInt(params.get("guests")) <= room.capacity) {
-    guestsSelect.value = params.get("guests");
-}
-
-// calculate nights and total price
+const guestsSelect = document.getElementById("guests");
 const totalBox = document.getElementById("totalBox");
 const nightsText = document.getElementById("nightsText");
 const totalAmount = document.getElementById("totalAmount");
+const availText = document.getElementById("availText");
+const bookBtn = document.getElementById("bookBtn");
 
+let room = null;
+
+// load this room type from the API
+async function loadRoom() {
+    if (!typeId) return showNotFound();
+
+    try {
+        const response = await fetch("/api/rooms/types/" + typeId);
+        if (!response.ok) return showNotFound();
+
+        room = await response.json();
+        showRoom();
+        loadRelated();
+    } catch (err) {
+        showNotFound();
+    }
+}
+
+function showNotFound() {
+    document.querySelector(".details-main").innerHTML =
+        '<p class="breadcrumb"><a href="rooms.html">&larr; Back to all rooms</a></p>' +
+        '<h1 class="details-title">Room not found</h1>' +
+        "<p>This room does not exist or could not be loaded.</p>";
+    document.querySelector(".book-box").style.display = "none";
+    document.querySelector(".related").style.display = "none";
+}
+
+// fill the page with data from MySQL plus the extra details
+function showRoom() {
+    const extra = getExtra(room.type_name);
+
+    document.title = room.type_name + " | Innova Hotel";
+    document.getElementById("roomName").textContent = room.type_name;
+    document.getElementById("roomTagline").textContent = extra.tagline;
+    document.getElementById("roomDesc").textContent = room.description;
+    document.getElementById("roomPrice").textContent = rupees(room.price_per_night);
+    document.getElementById("roomImage").style.backgroundImage =
+        "url('" + extra.image + "'), " + extra.fallback;
+
+    document.getElementById("roomFacts").innerHTML =
+        "<span>" + extra.size + "</span>" +
+        "<span>Up to " + room.capacity + " guests</span>" +
+        "<span>" + extra.bed + "</span>" +
+        "<span>" + extra.floor + "</span>";
+
+    const amenitiesList = document.getElementById("roomAmenities");
+    extra.amenities.forEach(function (item) {
+        const li = document.createElement("li");
+        li.textContent = item;
+        amenitiesList.appendChild(li);
+    });
+
+    // guest dropdown goes up to the room capacity
+    for (let i = 1; i <= room.capacity; i++) {
+        const option = document.createElement("option");
+        option.value = i;
+        option.textContent = i + (i === 1 ? " Guest" : " Guests");
+        guestsSelect.appendChild(option);
+    }
+
+    // dates and guests sent from the previous page
+    if (params.get("checkin")) checkinInput.value = params.get("checkin");
+    if (params.get("checkout")) checkoutInput.value = params.get("checkout");
+    if (params.get("guests") && parseInt(params.get("guests")) <= room.capacity) {
+        guestsSelect.value = params.get("guests");
+    }
+
+    updateTotal();
+    checkAvailability();
+}
+
+// nights x price
 function updateTotal() {
-    if (!checkinInput.value || !checkoutInput.value) {
+    if (!room || !checkinInput.value || !checkoutInput.value) {
         totalBox.style.display = "none";
         return;
     }
 
     const oneDay = 1000 * 60 * 60 * 24;
     const nights = (new Date(checkoutInput.value) - new Date(checkinInput.value)) / oneDay;
+    const price = Number(room.price_per_night);
+
+    totalBox.style.display = "block";
 
     if (nights <= 0) {
-        totalBox.style.display = "block";
         nightsText.textContent = "Check-out must be after check-in.";
         totalAmount.textContent = "-";
         return;
     }
 
-    totalBox.style.display = "block";
-    nightsText.textContent = nights + (nights === 1 ? " night" : " nights") +
-        " x \u20B9" + room.price.toLocaleString("en-IN");
-    totalAmount.textContent = "\u20B9" + (nights * room.price).toLocaleString("en-IN");
+    nightsText.textContent = nights + (nights === 1 ? " night" : " nights") + " x " + rupees(price);
+    totalAmount.textContent = rupees(nights * price);
 }
 
-checkinInput.addEventListener("change", updateTotal);
-checkoutInput.addEventListener("change", updateTotal);
-updateTotal();
+// ask the API if a room is free for the chosen dates
+async function checkAvailability() {
+    availText.textContent = "";
+    availText.className = "avail-text";
+    bookBtn.disabled = false;
 
-// Book Now (for now it only checks the dates and goes to login)
-document.getElementById("bookBtn").addEventListener("click", function () {
+    if (!room || !checkinInput.value || !checkoutInput.value) return;
+    if (new Date(checkoutInput.value) <= new Date(checkinInput.value)) return;
+
+    try {
+        const url = "/api/rooms/types/" + typeId +
+            "?checkin=" + checkinInput.value + "&checkout=" + checkoutInput.value;
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (Number(data.available_rooms) > 0) {
+            availText.textContent = data.available_rooms + " available for these dates";
+            availText.classList.add("ok");
+        } else {
+            availText.textContent = "Sold out for these dates. Try different dates.";
+            availText.classList.add("none");
+            bookBtn.disabled = true;
+        }
+    } catch (err) {
+        availText.textContent = "";
+    }
+}
+
+function onDatesChange() {
+    updateTotal();
+    checkAvailability();
+}
+
+checkinInput.addEventListener("change", function () {
+    checkoutInput.min = checkinInput.value;
+    onDatesChange();
+});
+checkoutInput.addEventListener("change", onDatesChange);
+
+// no past dates
+const todayDate = new Date().toISOString().split("T")[0];
+checkinInput.min = todayDate;
+checkoutInput.min = todayDate;
+
+// Book Now (for now it checks the dates and goes to login)
+bookBtn.addEventListener("click", function () {
     if (!checkinInput.value || !checkoutInput.value) {
         alert("Please select check-in and check-out dates.");
         return;
@@ -143,3 +160,30 @@ document.getElementById("bookBtn").addEventListener("click", function () {
     }
     window.location.href = "login.html";
 });
+
+// the "other rooms" cards at the bottom
+async function loadRelated() {
+    try {
+        const response = await fetch("/api/rooms/types");
+        const types = await response.json();
+        const box = document.getElementById("relatedRooms");
+
+        types.forEach(function (other) {
+            if (other.room_type_id === room.room_type_id) return;
+            const extra = getExtra(other.type_name);
+
+            const link = document.createElement("a");
+            link.className = "related-card";
+            link.href = "room-details.html?id=" + other.room_type_id;
+            link.innerHTML =
+                '<div class="related-img" style="background-image: url(\'' + extra.image + "'), " + extra.fallback + '"></div>' +
+                '<div class="related-body"><h4>' + escapeHtml(other.type_name) + "</h4>" +
+                "<p>" + rupees(other.price_per_night) + " / night</p></div>";
+            box.appendChild(link);
+        });
+    } catch (err) {
+        document.querySelector(".related").style.display = "none";
+    }
+}
+
+loadRoom();
