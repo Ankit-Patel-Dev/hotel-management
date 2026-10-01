@@ -462,3 +462,52 @@ body.inner { padding-top: var(--nav-h); }
 }
 
 .room-list .no-rooms { margin-top: 0; }
+
+/* my bookings */
+.section.my-bookings {
+    padding: 60px 20px 90px;
+    background: var(--light-bg);
+    min-height: 50vh;
+}
+
+#bookingList {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.booking-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 25px 30px;
+    background: white;
+    border-left: 3px solid var(--gold);
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+}
+
+.booking-card h3 { font-size: 26px; color: var(--navy); margin-bottom: 4px; }
+
+.booking-side { text-align: right; }
+.booking-side .price { font-size: 26px; margin: 8px 0; }
+
+.badge {
+    display: inline-block;
+    padding: 4px 12px;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+.badge-pending   { background: #fff4d6; color: #8a6a00; }
+.badge-confirmed { background: #eaf6ee; color: #1f6b41; }
+.badge-cancelled { background: #fdecea; color: #8e271c; }
+.badge-completed { background: #e8eefc; color: #2a4a9a; }
+
+@media (max-width: 600px) {
+    .booking-card { flex-direction: column; align-items: flex-start; }
+    .booking-side { text-align: left; }
+}
