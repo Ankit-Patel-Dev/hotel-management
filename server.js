@@ -1,12 +1,29 @@
 const express = require("express");
+const session = require("express-session");
 require("dotenv").config();
 const db = require("./config/db");
+const { requireRole } = require("./middleware/auth");
 
 const app = express();
 
 app.use(express.json());
+
+// session: the server remembers who is logged in using a cookie
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,                 // JavaScript cannot read this cookie
+        maxAge: 1000 * 60 * 60 * 2      // 2 hours
+    }
+}));
+
 app.use(express.static("public"));
+
+// routes
 app.use("/api/rooms", require("./routes/roomRoutes"));
+app.use("/api/auth", require("./routes/authRoutes"));
 
 // test route to check the database connection
 app.get("/api/test", async (req, res) => {
@@ -17,6 +34,11 @@ app.get("/api/test", async (req, res) => {
         console.log(err);
         res.status(500).json({ error: "Database connection failed" });
     }
+});
+
+// temporary route to test role checking (we remove it later)
+app.get("/api/admin-test", requireRole("admin"), (req, res) => {
+    res.json({ message: "Hello admin " + req.session.user.name });
 });
 
 const PORT = process.env.PORT || 3000;
