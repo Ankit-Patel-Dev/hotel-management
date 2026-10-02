@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Services | Innova Hotel</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/dashboard.css" />
+  </head>
+  <body class="dash" data-roles="manager,receptionist">
+    <aside class="sidebar">
+      <a href="/index.html" class="logo">INNOVA<span>STAFF PORTAL</span></a>
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="bookings.html">Bookings</a>
+        <a href="payments.html">Payments</a>
+        <a href="services.html" class="active">Services</a>
+      </nav>
+      <div class="side-foot">
+        <p id="welcome"></p>
+        <button class="btn btn-gold" id="logoutBtn">Logout</button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <div class="dash-head">
+        <h1>Services</h1>
+        <p>Add a service to a guest's bill</p>
+      </div>
+
+      <div class="panel pay-panel">
+        <div class="panel-head"><h2>Add Service</h2></div>
+        <div class="pay-form">
+          <div class="field">
+            <label for="bookingSelect">Booking</label>
+            <select id="bookingSelect"></select>
+          </div>
+          <div class="field">
+            <label for="serviceSelect">Service</label>
+            <select id="serviceSelect"></select>
+          </div>
+          <div class="field">
+            <label for="quantity">Quantity</label>
+            <input type="number" id="quantity" min="1" max="10" value="1" />
+          </div>
+          <div><button class="btn btn-gold" id="addBtn">Add to Bill</button></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Service Usage</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Booking</th><th>Guest</th><th>Service</th><th>Qty</th><th>Cost</th><th>Date</th></tr>
+            </thead>
+            <tbody id="usageRows">
+              <tr><td colspan="7" class="empty">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <script src="../js/guard.js"></script>
+    <script src="../js/room-info.js"></script>
+    <script src="../js/services.js"></script>
+  </body>
+</html>
