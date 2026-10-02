@@ -135,5 +135,139 @@ router.put("/:id/cancel", requireRole("customer"), async (req, res) => {
         res.status(500).json({ error: "Could not cancel the booking." });
     }
 });
+// ================= Staff section =================
+
+const staffOnly = requireRole("admin", "manager", "receptionist");
+
+// GET /api/bookings/stats  (numbers for the dashboard cards)
+router.get("/stats", staffOnly, async (req, res) => {
+    try {
+        const [rows] = await db.query(`
+            SELECT
+              (SELECT COUNT(*) FROM bookings WHERE booking_status = 'Pending') AS pending,
+              (SELECT COUNT(*) FROM bookings
+                 WHERE booking_status = 'Confirmed' AND check_in = CURDATE()) AS arrivals,
+              (SELECT COUNT(*) FROM rooms WHERE status = 'Occupied') AS in_house,
+              (SELECT COUNT(*) FROM bookings b JOIN rooms r ON b.room_id = r.room_id
+                 WHERE b.booking_status = 'Confirmed' AND r.status = 'Occupied'
+                 AND b.check_in <= CURDATE() AND b.check_out = CURDATE()) AS departures,
+              (SELECT COUNT(*) FROM rooms WHERE status = 'Available') AS rooms_free
+        `);
+        res.json(rows[0]);
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({ error: "Could not load stats." });
+    }
+});
+
+// GET /api/bookings  (all bookings with guest and room details)
+router.get("/", staffOnly, async (req, res) => {
+    try {
+        const [rows] = await db.query(`
+            SELECT b.booking_id, b.booking_status,
+                   DATE_FORMAT(b.check_in, '%Y-%m-%d') AS check_in,
+                   DATE_FORMAT(b.check_out, '%Y-%m-%d') AS check_out,
+                   DATEDIFF(b.check_out, b.check_in) AS nights,
+                   c.name AS customer_name, c.phone,
+                   r.room_number, r.status AS room_status, rt.type_name,
+                   DATEDIFF(b.check_out, b.check_in) * rt.price_per_night AS total,
+                   (b.booking_status = 'Confirmed' AND r.status = 'Occupied'
+                    AND b.check_in <= CURDATE()) AS checked_in
+            FROM bookings b
+            JOIN customers c ON b.customer_id = c.customer_id
+            JOIN rooms r ON b.room_id = r.room_id
+            JOIN room_types rt ON r.room_type_id = rt.room_type_id
+            ORDER BY b.booking_id DESC
+        `);
+        res.json(rows);
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({ error: "Could not load bookings." });
+    }
+});
+
+// runs one staff action inside a transaction, with the booking and room rows locked
+function staffAction(rule) {
+    return async function (req, res) {
+        const conn = await db.getConnection();
+        try {
+            await conn.beginTransaction();
+
+            const [found] = await conn.query(
+                `SELECT b.booking_id, b.booking_status, b.room_id,
+                        b.check_in <= CURDATE() AS started,
+                        b.check_out > CURDATE() AS not_expired,
+                        r.status AS room_status
+                 FROM bookings b
+                 JOIN rooms r ON b.room_id = r.room_id
+                 WHERE b.booking_id = ? FOR UPDATE`,
+                [req.params.id]
+            );
+
+            if (found.length === 0) {
+                await conn.rollback();
+                return res.status(404).json({ error: "Booking not found." });
+            }
+
+            const result = await rule(conn, found[0]);
+
+            if (result.error) {
+                await conn.rollback();
+                return res.status(400).json({ error: result.error });
+            }
+
+            await conn.commit();
+            res.json({ message: result.message });
+        } catch (err) {
+            await conn.rollback();
+            console.log(err);
+            res.status(500).json({ error: "Action failed." });
+        } finally {
+            conn.release();
+        }
+    };
+}
+
+// PUT /api/bookings/:id/confirm
+router.put("/:id/confirm", staffOnly, staffAction(async function (conn, b) {
+    if (b.booking_status !== "Pending") {
+        return { error: "Only pending bookings can be confirmed." };
+    }
+    await conn.query("UPDATE bookings SET booking_status = 'Confirmed' WHERE booking_id = ?", [b.booking_id]);
+    return { message: "Booking confirmed." };
+}));
+
+// PUT /api/bookings/:id/checkin
+router.put("/:id/checkin", staffOnly, staffAction(async function (conn, b) {
+    if (b.booking_status !== "Confirmed") return { error: "Confirm the booking first." };
+    if (!b.started) return { error: "Check-in date has not arrived yet." };
+    if (!b.not_expired) return { error: "This booking has already ended." };
+    if (b.room_status !== "Available") return { error: "Room is not ready (it is " + b.room_status + ")." };
+
+    await conn.query("UPDATE rooms SET status = 'Occupied' WHERE room_id = ?", [b.room_id]);
+    return { message: "Guest checked in. Room is now Occupied." };
+}));
+
+// PUT /api/bookings/:id/checkout
+router.put("/:id/checkout", staffOnly, staffAction(async function (conn, b) {
+    if (b.booking_status !== "Confirmed" || b.room_status !== "Occupied" || !b.started) {
+        return { error: "This guest is not checked in." };
+    }
+    await conn.query("UPDATE bookings SET booking_status = 'Completed' WHERE booking_id = ?", [b.booking_id]);
+    await conn.query("UPDATE rooms SET status = 'Available' WHERE room_id = ?", [b.room_id]);
+    return { message: "Guest checked out. Booking completed and room is Available." };
+}));
+
+// PUT /api/bookings/:id/staff-cancel
+router.put("/:id/staff-cancel", staffOnly, staffAction(async function (conn, b) {
+    if (b.booking_status !== "Pending" && b.booking_status !== "Confirmed") {
+        return { error: "This booking cannot be cancelled." };
+    }
+    if (b.room_status === "Occupied" && b.started) {
+        return { error: "Guest is checked in. Check out instead." };
+    }
+    await conn.query("UPDATE bookings SET booking_status = 'Cancelled' WHERE booking_id = ?", [b.booking_id]);
+    return { message: "Booking cancelled." };
+}));
 
 module.exports = router;
