@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bookings | Innova Hotel</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/dashboard.css" />
+  </head>
+  <body class="dash" data-roles="manager,receptionist">
+    <aside class="sidebar">
+      <a href="/index.html" class="logo">INNOVA<span>STAFF PORTAL</span></a>
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="bookings.html" class="active">Bookings</a>
+      </nav>
+      <div class="side-foot">
+        <p id="welcome"></p>
+        <button class="btn btn-gold" id="logoutBtn">Logout</button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <div class="dash-head">
+        <h1>Bookings</h1>
+        <p>Confirm, check in and check out guests</p>
+      </div>
+
+      <div class="panel">
+        <div class="tabs" id="tabs">
+          <button class="tab active" data-filter="all">All</button>
+          <button class="tab" data-filter="Pending">Pending</button>
+          <button class="tab" data-filter="Confirmed">Confirmed</button>
+          <button class="tab" data-filter="Checked-in">Checked-in</button>
+          <button class="tab" data-filter="Completed">Completed</button>
+          <button class="tab" data-filter="Cancelled">Cancelled</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Guest</th><th>Room</th><th>Dates</th><th>Total</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="bookingRows">
+              <tr><td colspan="7" class="empty">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <script src="../js/guard.js"></script>
+    <script src="../js/room-info.js"></script>
+    <script src="../js/employee.js"></script>
+  </body>
+</html>

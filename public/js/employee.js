@@ -1,0 +1,124 @@
+const rows = document.getElementById("bookingRows");
+const limit = rows ? Number(rows.dataset.limit || 0) : 0;
+
+let allBookings = [];
+let currentFilter = "all";
+
+// the status shown to staff (checked-in is worked out from the room status)
+function stateOf(b) {
+    return Number(b.checked_in) ? "Checked-in" : b.booking_status;
+}
+
+// buttons depend on the state
+function actionButtons(b) {
+    const state = stateOf(b);
+    const id = b.booking_id;
+
+    if (state === "Pending") {
+        return '<button class="btn btn-gold btn-sm" data-action="confirm" data-id="' + id + '">Confirm</button>' +
+               '<button class="btn btn-danger btn-sm" data-action="staff-cancel" data-id="' + id + '">Reject</button>';
+    }
+    if (state === "Confirmed") {
+        return '<button class="btn btn-gold btn-sm" data-action="checkin" data-id="' + id + '">Check-in</button>' +
+               '<button class="btn btn-danger btn-sm" data-action="staff-cancel" data-id="' + id + '">Cancel</button>';
+    }
+    if (state === "Checked-in") {
+        return '<button class="btn btn-gold btn-sm" data-action="checkout" data-id="' + id + '">Check-out</button>';
+    }
+    return "-";
+}
+
+function bookingRow(b) {
+    const state = stateOf(b);
+    return (
+        "<tr>" +
+            "<td>" + b.booking_id + "</td>" +
+            "<td>" + escapeHtml(b.customer_name) + "<br><small>" + escapeHtml(b.phone || "") + "</small></td>" +
+            "<td>" + escapeHtml(b.type_name) + "<br><small>Room " + escapeHtml(b.room_number) + "</small></td>" +
+            "<td>" + b.check_in + " &rarr; " + b.check_out + "<br><small>" + b.nights + (b.nights === 1 ? " night" : " nights") + "</small></td>" +
+            "<td>" + rupees(b.total) + "</td>" +
+            '<td><span class="badge badge-' + state.toLowerCase() + '">' + state + "</span></td>" +
+            "<td>" + actionButtons(b) + "</td>" +
+        "</tr>"
+    );
+}
+
+function showBookings() {
+    if (!rows) return;
+
+    let list = allBookings;
+    if (currentFilter !== "all") {
+        list = list.filter(function (b) { return stateOf(b) === currentFilter; });
+    }
+    if (limit) list = list.slice(0, limit);
+
+    rows.innerHTML = list.length === 0
+        ? '<tr><td colspan="7" class="empty">No bookings found.</td></tr>'
+        : list.map(bookingRow).join("");
+}
+
+async function loadBookings() {
+    if (!rows) return;
+    try {
+        const response = await fetch("/api/bookings");
+        if (!response.ok) return; // guard.js redirects if not allowed
+        allBookings = await response.json();
+        showBookings();
+    } catch (err) {
+        rows.innerHTML = '<tr><td colspan="7" class="empty">Could not load bookings.</td></tr>';
+    }
+}
+
+async function loadStats() {
+    if (!document.getElementById("stPending")) return;
+    try {
+        const response = await fetch("/api/bookings/stats");
+        if (!response.ok) return;
+        const s = await response.json();
+        document.getElementById("stPending").textContent = s.pending;
+        document.getElementById("stArrivals").textContent = s.arrivals;
+        document.getElementById("stInHouse").textContent = s.in_house;
+        document.getElementById("stDepartures").textContent = s.departures;
+        document.getElementById("stFree").textContent = s.rooms_free;
+    } catch (err) {
+        // leave the dashes
+    }
+}
+
+// one click handler for every button in the table
+if (rows) {
+    rows.addEventListener("click", async function (e) {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+
+        const action = btn.dataset.action;
+        if (action === "staff-cancel" && !confirm("Cancel this booking?")) return;
+
+        btn.disabled = true;
+        try {
+            const response = await fetch("/api/bookings/" + btn.dataset.id + "/" + action, { method: "PUT" });
+            const data = await response.json();
+            alert(data.message || data.error);
+        } catch (err) {
+            alert("Could not reach the server.");
+        }
+        loadBookings();
+        loadStats();
+    });
+}
+
+// filter tabs (bookings page only)
+const tabs = document.getElementById("tabs");
+if (tabs) {
+    tabs.addEventListener("click", function (e) {
+        const tab = e.target.closest(".tab");
+        if (!tab) return;
+        tabs.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("active"); });
+        tab.classList.add("active");
+        currentFilter = tab.dataset.filter;
+        showBookings();
+    });
+}
+
+loadBookings();
+loadStats();
