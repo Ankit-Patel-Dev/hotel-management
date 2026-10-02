@@ -462,3 +462,16 @@ body.inner { padding-top: var(--nav-h); }
 }
 
 .room-list .no-rooms { margin-top: 0; }
+
+/* customer payments */
+.badge-paid     { background: #eaf6ee; color: #1f6b41; }
+.badge-refunded { background: #e8eefc; color: #2a4a9a; }
+
+.bill-lines { font-size: 13px; color: #888; margin-top: 6px; }
+
+.section-title {
+    max-width: 900px;
+    margin: 40px auto 15px;
+    font-size: 30px;
+    color: var(--navy);
+}
