@@ -1,0 +1,168 @@
+/* ===== Staff dashboard layout ===== */
+body.dash {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    min-height: 100vh;
+    background: var(--light-bg);
+}
+
+.sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 30px 20px;
+    background: var(--dark);
+    color: white;
+}
+
+.sidebar .logo { display: block; margin-bottom: 40px; font-size: 26px; }
+
+.sidebar nav a {
+    display: block;
+    padding: 12px 14px;
+    color: #bbb;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border-left: 3px solid transparent;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    color: var(--gold);
+    border-left-color: var(--gold);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.side-foot { margin-top: auto; font-size: 13px; color: #aaa; }
+.side-foot .btn { width: 100%; margin-top: 12px; }
+
+.dash-main { padding: 40px; min-width: 0; }
+
+.dash-head h1 { font-size: 42px; color: var(--navy); line-height: 1.1; }
+.dash-head p { color: #888; margin-bottom: 30px; }
+
+/* stat cards */
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 20px;
+}
+
+.stat {
+    padding: 22px;
+    background: white;
+    border-top: 3px solid var(--gold);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+}
+
+.stat strong {
+    display: block;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 44px;
+    line-height: 1;
+    color: var(--navy);
+}
+
+.stat span {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #888;
+}
+
+/* panel and table */
+.panel {
+    margin-top: 30px;
+    padding: 25px;
+    background: white;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+}
+
+.panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.panel-head h2 { font-size: 28px; color: var(--navy); }
+.panel-head a { color: var(--gold-dark); font-size: 13px; font-weight: 600; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+
+.tab {
+    padding: 7px 16px;
+    background: white;
+    border: 1px solid #ddd;
+    font-family: "Montserrat", sans-serif;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--navy);
+    cursor: pointer;
+}
+
+.tab.active, .tab:hover { background: var(--gold); border-color: var(--gold); color: white; }
+
+.table-wrap { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+
+th {
+    text-align: left;
+    padding: 10px;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+    border-bottom: 2px solid #eee;
+    white-space: nowrap;
+}
+
+td { padding: 12px 10px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+td small { color: #888; }
+.empty { text-align: center; color: #888; padding: 25px; }
+
+.btn-sm { padding: 6px 12px; font-size: 10px; margin: 2px 2px 2px 0; }
+
+.btn-danger { background: transparent; border-color: #c0392b; color: #c0392b; }
+.btn-danger:hover { background: #c0392b; color: white; }
+
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.badge-pending    { background: #fff4d6; color: #8a6a00; }
+.badge-confirmed  { background: #e8eefc; color: #2a4a9a; }
+.badge-checked-in { background: #eaf6ee; color: #1f6b41; }
+.badge-completed  { background: #eee; color: #555; }
+.badge-cancelled  { background: #fdecea; color: #8e271c; }
+
+@media (max-width: 900px) {
+    body.dash { display: block; }
+    .sidebar {
+        position: static;
+        height: auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 15px;
+        padding: 15px 20px;
+    }
+    .sidebar .logo { margin: 0; }
+    .sidebar nav { display: flex; gap: 5px; }
+    .side-foot { margin: 0 0 0 auto; display: flex; align-items: center; gap: 12px; }
+    .side-foot .btn { width: auto; margin: 0; }
+    .dash-main { padding: 25px 15px; }
+    .dash-head h1 { font-size: 34px; }
+}

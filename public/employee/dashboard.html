@@ -3,21 +3,61 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Employee Dashboard | Innova Hotel</title>
+    <title>Staff Dashboard | Innova Hotel</title>
     <link
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@300;400;500;600&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="../css/style.css" />
-    <link rel="stylesheet" href="../css/inner.css" />
+    <link rel="stylesheet" href="../css/dashboard.css" />
   </head>
-  <body class="inner" data-roles="manager,receptionist">
-    <main style="max-width: 700px; margin: 80px auto; padding: 20px; text-align: center">
-      <p class="tagline dark">Employee</p>
-      <h1 id="welcome">Employee Dashboard</h1>
-      <p style="margin: 15px 0 25px">This dashboard will be built in a later step.</p>
-      <button class="btn btn-gold" id="logoutBtn">Logout</button>
+  <body class="dash" data-roles="manager,receptionist">
+    <aside class="sidebar">
+      <a href="/index.html" class="logo">INNOVA<span>STAFF PORTAL</span></a>
+      <nav>
+        <a href="dashboard.html" class="active">Dashboard</a>
+        <a href="bookings.html">Bookings</a>
+      </nav>
+      <div class="side-foot">
+        <p id="welcome"></p>
+        <button class="btn btn-gold" id="logoutBtn">Logout</button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <div class="dash-head">
+        <h1>Dashboard</h1>
+        <p>Today at a glance</p>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat"><strong id="stPending">-</strong><span>Pending approval</span></div>
+        <div class="stat"><strong id="stArrivals">-</strong><span>Arrivals today</span></div>
+        <div class="stat"><strong id="stInHouse">-</strong><span>Rooms occupied</span></div>
+        <div class="stat"><strong id="stDepartures">-</strong><span>Departures today</span></div>
+        <div class="stat"><strong id="stFree">-</strong><span>Rooms available</span></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Latest Bookings</h2>
+          <a href="bookings.html">View all &rarr;</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Guest</th><th>Room</th><th>Dates</th><th>Total</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="bookingRows" data-limit="5">
+              <tr><td colspan="7" class="empty">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </main>
+
     <script src="../js/guard.js"></script>
+    <script src="../js/room-info.js"></script>
+    <script src="../js/employee.js"></script>
   </body>
 </html>
