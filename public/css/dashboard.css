@@ -166,3 +166,24 @@ td small { color: #888; }
     .dash-main { padding: 25px 15px; }
     .dash-head h1 { font-size: 34px; }
 }
+
+/* payments */
+.badge-paid     { background: #eaf6ee; color: #1f6b41; }
+.badge-refunded { background: #e8eefc; color: #2a4a9a; }
+
+.btn-outline-dark {
+    background: transparent;
+    color: var(--navy);
+    border-color: var(--navy);
+}
+.btn-outline-dark:hover { background: var(--navy); color: white; }
+
+.pay-panel { border-top: 3px solid var(--gold); }
+
+.pay-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 20px;
+    align-items: end;
+    margin-top: 15px;
+}
