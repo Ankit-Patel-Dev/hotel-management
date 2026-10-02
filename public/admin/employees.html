@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Employees | Innova Hotel</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/dashboard.css" />
+  </head>
+  <body class="dash" data-roles="admin,manager">
+    <aside class="sidebar">
+      <a href="/index.html" class="logo">INNOVA<span>STAFF PORTAL</span></a>
+      <nav>
+        <a href="/employee/dashboard.html" id="dashLink">Dashboard</a>
+        <a href="employees.html" class="active">Employees</a>
+      </nav>
+      <div class="side-foot">
+        <p id="welcome"></p>
+        <button class="btn btn-gold" id="logoutBtn">Logout</button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <div class="dash-head">
+        <h1>Employees</h1>
+        <p>Add staff, update details and manage logins</p>
+      </div>
+
+      <!-- add / edit form -->
+      <div class="panel pay-panel" id="empPanel" style="display: none">
+        <div class="panel-head"><h2 id="formTitle">Add Employee</h2></div>
+        <div class="form-message" id="empMessage"></div>
+
+        <div class="emp-form">
+          <div class="field">
+            <label for="empName">Full Name</label>
+            <input type="text" id="empName" />
+          </div>
+          <div class="field">
+            <label for="empDesignation">Designation</label>
+            <select id="empDesignation">
+              <option>Receptionist</option>
+              <option>Manager</option>
+              <option>Waiter</option>
+              <option>Cleaner</option>
+              <option>Security Guard</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="empDepartment">Department</label>
+            <input type="text" id="empDepartment" />
+          </div>
+          <div class="field">
+            <label for="empPhone">Phone</label>
+            <input type="tel" id="empPhone" maxlength="10" />
+          </div>
+          <div class="field">
+            <label for="empEmail">Email</label>
+            <input type="email" id="empEmail" />
+          </div>
+          <div class="field">
+            <label for="empJoining">Joining Date</label>
+            <input type="date" id="empJoining" />
+          </div>
+          <div class="field">
+            <label for="empSalary">Salary (&#8377;)</label>
+            <input type="number" id="empSalary" min="0" step="0.01" />
+          </div>
+
+          <!-- login fields: only for Manager and Receptionist -->
+          <div class="field login-field">
+            <label for="empUsername">Login Username</label>
+            <input type="text" id="empUsername" placeholder="e.g. reception2" autocomplete="off" />
+          </div>
+          <div class="field login-field">
+            <label for="empPassword" id="passwordLabel">Password</label>
+            <div class="pass-wrap">
+              <input type="password" id="empPassword" placeholder="Min 6 characters" autocomplete="new-password" />
+              <button type="button" class="pass-toggle" id="passToggle">Show</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-gold" id="empSave">Save Employee</button>
+        <button class="btn btn-outline-dark" id="empCancel">Cancel</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Staff List</h2>
+          <button class="btn btn-gold btn-sm" id="addBtn">+ Add Employee</button>
+        </div>
+
+        <div class="tabs" id="tabs">
+          <button class="tab active" data-filter="all">All</button>
+          <button class="tab" data-filter="Active">Active</button>
+          <button class="tab" data-filter="Terminated">Terminated</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Name</th><th>Designation</th><th>Department</th><th>Joined</th><th>Salary</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="empRows">
+              <tr><td colspan="8" class="empty">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <script src="../js/guard.js"></script>
+    <script src="../js/room-info.js"></script>
+    <script src="../js/employees.js"></script>
+  </body>
+</html>

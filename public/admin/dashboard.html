@@ -9,15 +9,47 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="../css/style.css" />
-    <link rel="stylesheet" href="../css/inner.css" />
+    <link rel="stylesheet" href="../css/dashboard.css" />
   </head>
-  <body class="inner" data-roles="admin">
-    <main style="max-width: 700px; margin: 80px auto; padding: 20px; text-align: center">
-      <p class="tagline dark">Admin</p>
-      <h1 id="welcome">Admin Dashboard</h1>
-      <p style="margin: 15px 0 25px">This dashboard will be built in a later step.</p>
-      <button class="btn btn-gold" id="logoutBtn">Logout</button>
+  <body class="dash" data-roles="admin">
+    <aside class="sidebar">
+      <a href="/index.html" class="logo">INNOVA<span>ADMIN PANEL</span></a>
+      <nav>
+        <a href="dashboard.html" class="active">Dashboard</a>
+        <a href="employees.html">Employees</a>
+      </nav>
+      <div class="side-foot">
+        <p id="welcome"></p>
+        <button class="btn btn-gold" id="logoutBtn">Logout</button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <div class="dash-head">
+        <h1>Admin Dashboard</h1>
+        <p>Hotel overview</p>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat"><strong id="stStaff">-</strong><span>Active employees</span></div>
+        <div class="stat"><strong id="stPending">-</strong><span>Pending bookings</span></div>
+        <div class="stat"><strong id="stInHouse">-</strong><span>Rooms occupied</span></div>
+        <div class="stat"><strong id="stFree">-</strong><span>Rooms available</span></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Manage</h2></div>
+        <div class="quick-links">
+          <a class="btn btn-gold" href="employees.html">Employees</a>
+        </div>
+        <p style="margin-top: 15px; color: #888; font-size: 14px">
+          Rooms, room types and customers are added in the next step.
+        </p>
+      </div>
     </main>
+
     <script src="../js/guard.js"></script>
+    <script src="../js/room-info.js"></script>
+    <script src="../js/admin.js"></script>
   </body>
 </html>

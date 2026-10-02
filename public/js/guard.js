@@ -11,8 +11,23 @@
             return;
         }
 
+        const role = data.user.role;
+
         const welcome = document.getElementById("welcome");
         if (welcome) welcome.textContent = "Welcome, " + data.user.name;
+
+        // pages shared by admin and manager need a dashboard link for each role
+        const dashLink = document.getElementById("dashLink");
+        if (dashLink) {
+            dashLink.href = role === "admin" ? "/admin/dashboard.html" : "/employee/dashboard.html";
+        }
+
+        // links only managers should see
+        if (role === "manager") {
+            document.querySelectorAll(".manager-only").forEach(function (el) {
+                el.style.display = "block";
+            });
+        }
     } catch (err) {
         window.location.href = "/login.html";
     }
