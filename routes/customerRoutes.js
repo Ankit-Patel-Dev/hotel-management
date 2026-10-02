@@ -142,4 +142,103 @@ router.get("/summary", requireRole("customer"), async (req, res) => {
     }
 });
 
+// ---------- staff section ----------
+
+const staffOnly = requireRole("admin", "manager", "receptionist");
+
+// GET /api/customers?q=name  (search by name, email or phone)
+router.get("/", staffOnly, async (req, res) => {
+    const q = String(req.query.q || "").trim();
+
+    let sql = `SELECT c.customer_id, c.name, c.email, c.phone, c.id_proof_type, c.id_proof_number,
+                      (SELECT COUNT(*) FROM bookings b WHERE b.customer_id = c.customer_id) AS bookings
+               FROM customers c`;
+    const values = [];
+
+    if (q !== "") {
+        sql += " WHERE c.name LIKE ? OR c.email LIKE ? OR c.phone LIKE ?";
+        const like = "%" + q + "%";
+        values.push(like, like, like);
+    }
+    sql += " ORDER BY c.customer_id DESC LIMIT 200";
+
+    try {
+        const [rows] = await db.query(sql, values);
+
+        // the list shows only the last 4 characters of the ID number
+        res.json(rows.map(function (r) {
+            const { id_proof_number, ...rest } = r;
+            return { ...rest, id_proof_masked: id_proof_number ? "****" + id_proof_number.slice(-4) : null };
+        }));
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({ error: "Could not load customers." });
+    }
+});
+
+// GET /api/customers/:id  (full profile for the edit form, no password hash)
+router.get("/:id", staffOnly, async (req, res) => {
+    try {
+        const [rows] = await db.query(
+            "SELECT customer_id, name, email, phone, address, id_proof_type, id_proof_number FROM customers WHERE customer_id = ?",
+            [req.params.id]
+        );
+        if (rows.length === 0) return res.status(404).json({ error: "Customer not found." });
+        res.json(rows[0]);
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({ error: "Could not load the customer." });
+    }
+});
+
+// PUT /api/customers/:id  (staff edits a guest's details, never the email or password)
+router.put("/:id", staffOnly, async (req, res) => {
+    const name = String(req.body.name || "").trim();
+    const phone = String(req.body.phone || "").trim();
+    const address = String(req.body.address || "").trim();
+    const idType = String(req.body.id_proof_type || "").trim();
+    const idNumber = String(req.body.id_proof_number || "").trim();
+
+    if (name.length < 3) return res.status(400).json({ error: "Enter the guest's full name." });
+    if (!/^[0-9]{10}$/.test(phone)) return res.status(400).json({ error: "Enter a 10-digit phone number." });
+    if (address.length > 500) return res.status(400).json({ error: "Address is too long." });
+
+    if (idType !== "" || idNumber !== "") {
+        if (!idTypes.includes(idType)) return res.status(400).json({ error: "Choose an ID proof type." });
+        if (!/^[A-Za-z0-9]{4,30}$/.test(idNumber)) {
+            return res.status(400).json({ error: "ID number must be 4 to 30 letters or digits." });
+        }
+    }
+
+    try {
+        const [result] = await db.query(
+            `UPDATE customers SET name = ?, phone = ?, address = ?, id_proof_type = ?, id_proof_number = ?
+             WHERE customer_id = ?`,
+            [name, phone, address || null, idType || null, idNumber || null, req.params.id]
+        );
+        if (result.affectedRows === 0) return res.status(404).json({ error: "Customer not found." });
+        res.json({ message: "Customer updated." });
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({ error: "Could not update the customer." });
+    }
+});
+
+// DELETE /api/customers/:id  (admin only, and only if the guest never booked)
+router.delete("/:id", requireRole("admin"), async (req, res) => {
+    try {
+        const [used] = await db.query("SELECT COUNT(*) AS total FROM bookings WHERE customer_id = ?", [req.params.id]);
+        if (used[0].total > 0) {
+            return res.status(409).json({ error: "This guest has bookings, so the account cannot be deleted." });
+        }
+
+        const [result] = await db.query("DELETE FROM customers WHERE customer_id = ?", [req.params.id]);
+        if (result.affectedRows === 0) return res.status(404).json({ error: "Customer not found." });
+        res.json({ message: "Customer deleted." });
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({ error: "Could not delete the customer." });
+    }
+});
+
 module.exports = router;
