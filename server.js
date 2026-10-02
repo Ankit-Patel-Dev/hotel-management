@@ -28,6 +28,7 @@ app.use("/api/bookings", require("./routes/bookingRoutes"));
 app.use("/api/payments", require("./routes/paymentRoutes"));
 app.use("/api/services", require("./routes/serviceRoutes"));
 app.use("/api/customers", require("./routes/customerRoutes"));
+app.use("/api/employees", require("./routes/employeeRoutes"));
 // test route to check the database connection
 app.get("/api/test", async (req, res) => {
     try {
