@@ -524,3 +524,92 @@ body.inner { padding-top: var(--nav-h); }
 .form-message.success-box { display: block; background: #eaf6ee; border-left: 3px solid #2e8b57; color: #1f6b41; }
 
 .auth-btn { width: 100%; padding: 15px; }
+
+/* customer dashboard and profile */
+.profile-alert {
+    display: none;
+    max-width: 900px;
+    margin: 0 auto 25px;
+    padding: 14px 18px;
+    background: #fff4d6;
+    border-left: 3px solid var(--gold);
+    font-size: 14px;
+    color: #6b5200;
+}
+
+.profile-alert a { color: var(--navy); font-weight: 600; margin-left: 8px; }
+
+.dash-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.dash-stat {
+    padding: 22px;
+    background: white;
+    border-top: 3px solid var(--gold);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+}
+
+.dash-stat strong {
+    display: block;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 40px;
+    line-height: 1.1;
+    color: var(--navy);
+}
+
+.dash-stat span {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #888;
+}
+
+.quick-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.quick-link {
+    display: block;
+    padding: 22px;
+    background: white;
+    border-left: 3px solid var(--gold);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+    transition: 0.3s;
+}
+
+.quick-link:hover { transform: translateY(-4px); }
+.quick-link strong { display: block; font-size: 16px; color: var(--navy); }
+.quick-link span { font-size: 13px; color: #888; }
+
+.profile-box {
+    max-width: 640px;
+    margin: 0 auto 35px;
+    padding: 35px;
+    background: white;
+    border-top: 3px solid var(--gold);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+}
+
+.profile-box .field { margin-bottom: 22px; }
+
+.profile-box textarea {
+    border: 1px solid #ccc;
+    padding: 10px;
+    font-family: "Montserrat", sans-serif;
+    font-size: 14px;
+    color: var(--navy);
+    outline: none;
+    resize: vertical;
+}
+
+.profile-box textarea:focus { border-color: var(--gold); }
+.profile-box input:disabled { color: #999; cursor: not-allowed; }

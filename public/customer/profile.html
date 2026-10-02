@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Profile | Innova Hotel</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/inner.css" />
+    <link rel="stylesheet" href="../css/auth.css" />
+  </head>
+  <body class="inner" data-roles="customer">
+    <header class="navbar solid" id="navbar">
+      <a href="/index.html" class="logo">INNOVA<span>LUXURY HOTEL</span></a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="/index.html">Home</a>
+        <a href="/rooms.html">Rooms</a>
+        <a href="/customer/dashboard.html">Dashboard</a>
+        <a href="/customer/my-bookings.html">My Bookings</a>
+        <a href="/customer/payments.html">Payments</a>
+        <a href="/customer/services.html">Services</a>
+        <a href="/customer/profile.html" class="active">Profile</a>
+        <a href="/login.html" class="mobile-only">Login</a>
+        <a href="/register.html" class="mobile-only">Register</a>
+      </nav>
+
+      <div class="auth-buttons">
+        <a href="/login.html" class="link-login">Login</a>
+        <a href="/register.html" class="btn btn-gold">Register</a>
+      </div>
+
+      <button class="menu-toggle" id="menuToggle">&#9776;</button>
+    </header>
+
+    <section class="page-banner">
+      <p class="tagline">My Account</p>
+      <h1>My Profile</h1>
+      <p>Keep your details up to date.</p>
+    </section>
+
+    <section class="section my-bookings">
+      <div class="profile-box">
+        <p class="tagline dark">Personal Details</p>
+        <div class="form-message" id="profileMessage"></div>
+
+        <form id="profileForm" novalidate>
+          <div class="field">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" />
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="email">Email (cannot be changed)</label>
+              <input type="email" id="email" disabled />
+            </div>
+            <div class="field">
+              <label for="phone">Phone</label>
+              <input type="tel" id="phone" maxlength="10" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="address">Address</label>
+            <textarea id="address" rows="3" maxlength="500"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="idType">ID Proof Type</label>
+              <select id="idType">
+                <option value="">None</option>
+                <option>Aadhaar</option>
+                <option>Passport</option>
+                <option>Driving License</option>
+                <option>Voter ID</option>
+                <option>PAN</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="idNumber">ID Number</label>
+              <input type="text" id="idNumber" maxlength="30" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-gold auth-btn">
+            Save Changes
+          </button>
+        </form>
+      </div>
+
+      <div class="profile-box">
+        <p class="tagline dark">Change Password</p>
+        <div class="form-message" id="passwordMessage"></div>
+
+        <form id="passwordForm" novalidate>
+          <div class="field">
+            <label for="currentPassword">Current Password</label>
+            <div class="pass-wrap">
+              <input
+                type="password"
+                id="currentPassword"
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                class="pass-toggle"
+                data-target="currentPassword"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="newPassword">New Password</label>
+              <div class="pass-wrap">
+                <input
+                  type="password"
+                  id="newPassword"
+                  autocomplete="new-password"
+                  placeholder="Min 6 characters"
+                />
+                <button
+                  type="button"
+                  class="pass-toggle"
+                  data-target="newPassword"
+                >
+                  Show
+                </button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="confirmNewPassword">Confirm New Password</label>
+              <div class="pass-wrap">
+                <input
+                  type="password"
+                  id="confirmNewPassword"
+                  autocomplete="new-password"
+                />
+                <button
+                  type="button"
+                  class="pass-toggle"
+                  data-target="confirmNewPassword"
+                >
+                  Show
+                </button>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-gold auth-btn">
+            Change Password
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/guard.js"></script>
+    <script src="../js/room-info.js"></script>
+    <script src="../js/customer.js"></script>
+  </body>
+</html>
