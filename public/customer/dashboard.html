@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Customer Dashboard | Innova Hotel</title>
+    <title>My Dashboard | Innova Hotel</title>
     <link
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@300;400;500;600&display=swap"
       rel="stylesheet"
@@ -12,28 +12,63 @@
     <link rel="stylesheet" href="../css/inner.css" />
   </head>
   <body class="inner" data-roles="customer">
-    <main
-      style="
-        max-width: 700px;
-        margin: 80px auto;
-        padding: 20px;
-        text-align: center;
-      "
-    >
-      <p class="tagline dark">customer</p>
-      <h1 id="welcome">Customer Dashboard</h1>
-      <p style="margin: 15px 0 25px">
-        This dashboard will be built in a later step.
-      </p>
-      <p style="margin-bottom: 20px">
-        <a class="btn btn-outline-dark" href="/customer/my-bookings.html"
-          >My Bookings</a
-        >
-        <p><a class="btn btn-outline-dark" href="/customer/payments.html">My Payments</a></p>
-        <p><a class="btn btn-outline-dark" href="/customer/services.html">Services</a></p>
-      </p>
-      <button class="btn btn-gold" id="logoutBtn">Logout</button>
-    </main>
+    <header class="navbar solid" id="navbar">
+      <a href="/index.html" class="logo">INNOVA<span>LUXURY HOTEL</span></a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="/index.html">Home</a>
+        <a href="/rooms.html">Rooms</a>
+        <a href="/customer/dashboard.html" class="active">Dashboard</a>
+        <a href="/customer/my-bookings.html">My Bookings</a>
+        <a href="/customer/payments.html">Payments</a>
+        <a href="/customer/services.html">Services</a>
+        <a href="/customer/profile.html">Profile</a>
+        <a href="/login.html" class="mobile-only">Login</a>
+        <a href="/register.html" class="mobile-only">Register</a>
+      </nav>
+
+      <div class="auth-buttons">
+        <a href="/login.html" class="link-login">Login</a>
+        <a href="/register.html" class="btn btn-gold">Register</a>
+      </div>
+
+      <button class="menu-toggle" id="menuToggle">&#9776;</button>
+    </header>
+
+    <section class="page-banner">
+      <p class="tagline">My Account</p>
+      <h1 id="welcome">Welcome</h1>
+      <p>Everything about your stay in one place.</p>
+    </section>
+
+    <section class="section my-bookings">
+      <div class="profile-alert" id="profileAlert">
+        Your profile has no ID proof yet. It is required at arrival, so add it now to check in faster.
+        <a href="/customer/profile.html">Complete profile &rarr;</a>
+      </div>
+
+      <div class="dash-stats">
+        <div class="dash-stat"><strong id="stActive">-</strong><span>Active bookings</span></div>
+        <div class="dash-stat"><strong id="stTotal">-</strong><span>Total bookings</span></div>
+        <div class="dash-stat"><strong id="stBalance">-</strong><span>Balance due</span></div>
+      </div>
+
+      <h2 class="section-title">Your Next Stay</h2>
+      <div id="nextStay"><p class="no-rooms" style="display:block">Loading...</p></div>
+
+      <h2 class="section-title">Quick Links</h2>
+      <div class="quick-grid">
+        <a class="quick-link" href="/rooms.html"><strong>Book a Room</strong><span>See rooms and prices</span></a>
+        <a class="quick-link" href="/customer/my-bookings.html"><strong>My Bookings</strong><span>View or cancel</span></a>
+        <a class="quick-link" href="/customer/payments.html"><strong>Payments</strong><span>Bills and history</span></a>
+        <a class="quick-link" href="/customer/services.html"><strong>Services</strong><span>Request during your stay</span></a>
+        <a class="quick-link" href="/customer/profile.html"><strong>Profile</strong><span>Details and password</span></a>
+      </div>
+    </section>
+
+    <script src="../js/main.js"></script>
     <script src="../js/guard.js"></script>
+    <script src="../js/room-info.js"></script>
+    <script src="../js/customer.js"></script>
   </body>
 </html>
