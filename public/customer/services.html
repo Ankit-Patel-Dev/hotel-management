@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Request a Service | Innova Hotel</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/inner.css" />
+  </head>
+  <body class="inner" data-roles="customer">
+    <header class="navbar solid" id="navbar">
+      <a href="/index.html" class="logo">INNOVA<span>LUXURY HOTEL</span></a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="/index.html">Home</a>
+        <a href="/rooms.html">Rooms</a>
+        <a href="/customer/my-bookings.html">My Bookings</a>
+        <a href="/customer/payments.html">Payments</a>
+        <a href="/customer/services.html" class="active">Services</a>
+        <a href="/login.html" class="mobile-only">Login</a>
+        <a href="/register.html" class="mobile-only">Register</a>
+      </nav>
+
+      <div class="auth-buttons">
+        <a href="/login.html" class="link-login">Login</a>
+        <a href="/register.html" class="btn btn-gold">Register</a>
+      </div>
+
+      <button class="menu-toggle" id="menuToggle">&#9776;</button>
+    </header>
+
+    <section class="page-banner">
+      <p class="tagline">My Account</p>
+      <h1>Hotel Services</h1>
+      <p>Request a service for your stay.</p>
+    </section>
+
+    <section class="section my-bookings">
+      <div class="request-box">
+        <div class="form-message" id="formMessage"></div>
+        <div class="field">
+          <label for="bookingSelect">Booking</label>
+          <select id="bookingSelect"></select>
+        </div>
+        <div class="field">
+          <label for="serviceSelect">Service</label>
+          <select id="serviceSelect"></select>
+        </div>
+        <div class="field">
+          <label for="quantity">Quantity</label>
+          <input type="number" id="quantity" min="1" max="10" value="1" />
+        </div>
+        <button class="btn btn-gold auth-btn" id="requestBtn">Request Service</button>
+        <p class="book-note">Services are charged to your bill and paid at the front desk.</p>
+      </div>
+
+      <h2 class="section-title">My Services</h2>
+      <div id="myServices"></div>
+    </section>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/guard.js"></script>
+    <script src="../js/room-info.js"></script>
+    <script src="../js/services.js"></script>
+  </body>
+</html>
