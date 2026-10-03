@@ -417,7 +417,7 @@ h1, h2, h3, .logo, .price, .stats strong {
 
 .service-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
     gap: 30px;
     max-width: 1200px;
     margin: 0 auto;
@@ -427,6 +427,13 @@ h1, h2, h3, .logo, .price, .stats strong {
     padding: 35px 25px;
     border: 1px solid rgba(201, 162, 77, 0.3);
     transition: 0.3s;
+}
+
+.service-item .service-price {
+    margin-top: 12px;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 24px;
+    color: var(--gold);
 }
 
 .service-item:hover {
