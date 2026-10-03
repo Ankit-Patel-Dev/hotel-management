@@ -3,6 +3,7 @@ const session = require("express-session");
 require("dotenv").config();
 const db = require("./config/db");
 const { requireRole } = require("./middleware/auth");
+const path = require("path");
 
 const app = express();
 
@@ -45,6 +46,14 @@ app.get("/api/test", async (req, res) => {
 // temporary route to test role checking (we remove it later)
 app.get("/api/admin-test", requireRole("admin"), (req, res) => {
     res.json({ message: "Hello admin " + req.session.user.name });
+});
+
+// unknown address: API calls get JSON, pages get the 404 page
+app.use(function (req, res) {
+    if (req.path.startsWith("/api/")) {
+        return res.status(404).json({ error: "Not found." });
+    }
+    res.status(404).sendFile(path.join(__dirname, "public", "404.html"));
 });
 
 const PORT = process.env.PORT || 3000;
