@@ -30,13 +30,35 @@ async function loadHomeRooms() {
     }
 }
 
+// load the service cards and the services number from MySQL
 async function loadHomeServices() {
+    const box = document.getElementById("homeServices");
+
     try {
         const response = await fetch("/api/services");
         const services = await response.json();
-        document.getElementById("statServices").textContent = services.length;
+
+        const stat = document.getElementById("statServices");
+        if (stat) stat.textContent = services.length;
+
+        if (services.length === 0) {
+            box.innerHTML = '<p class="center" style="grid-column: 1 / -1; color: #bbb">No services available right now.</p>';
+            return;
+        }
+
+        // the home page shows the first 4, and the Services page shows all of them
+        box.innerHTML = services.slice(0, 4).map(function (s, i) {
+            return (
+                '<div class="service-item">' +
+                    '<span class="num">' + String(i + 1).padStart(2, "0") + "</span>" +
+                    "<h3>" + escapeHtml(s.service_name) + "</h3>" +
+                    "<p>" + escapeHtml(s.description || "") + "</p>" +
+                    '<p class="service-price">' + rupees(s.price) + "</p>" +
+                "</div>"
+            );
+        }).join("");
     } catch (err) {
-        // leave the dash
+        box.innerHTML = '<p class="center" style="grid-column: 1 / -1; color: #bbb">Services could not be loaded right now.</p>';
     }
 }
 
