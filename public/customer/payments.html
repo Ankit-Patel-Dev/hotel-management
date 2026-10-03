@@ -12,25 +12,8 @@
     <link rel="stylesheet" href="../css/inner.css" />
   </head>
   <body class="inner" data-roles="customer">
-    <header class="navbar solid" id="navbar">
-      <a href="/index.html" class="logo">INNOVA<span>LUXURY HOTEL</span></a>
-
-      <nav class="nav-links" id="navLinks">
-        <a href="/index.html">Home</a>
-        <a href="/rooms.html">Rooms</a>
-        <a href="/customer/my-bookings.html">My Bookings</a>
-        <a href="/customer/payments.html" class="active">Payments</a>
-        <a href="/login.html" class="mobile-only">Login</a>
-        <a href="/register.html" class="mobile-only">Register</a>
-      </nav>
-
-      <div class="auth-buttons">
-        <a href="/login.html" class="link-login">Login</a>
-        <a href="/register.html" class="btn btn-gold">Register</a>
-      </div>
-
-      <button class="menu-toggle" id="menuToggle">&#9776;</button>
-    </header>
+    <header class="navbar" id="navbar"></header>
+    <script src="/js/navbar.js"></script>
 
     <section class="page-banner">
       <p class="tagline">My Account</p>
@@ -40,7 +23,9 @@
 
     <section class="section my-bookings">
       <h2 class="section-title" style="margin-top: 0">Bills</h2>
-      <div id="myBills"><p class="no-rooms" style="display:block">Loading...</p></div>
+      <div id="myBills">
+        <p class="no-rooms" style="display: block">Loading...</p>
+      </div>
 
       <h2 class="section-title">Payment History</h2>
       <div id="myPayments"></div>

@@ -16,27 +16,8 @@
   </head>
   <body class="inner">
     <!-- Navbar -->
-    <header class="navbar solid" id="navbar">
-      <a href="index.html" class="logo">INNOVA<span>LUXURY HOTEL</span></a>
-
-      <nav class="nav-links" id="navLinks">
-        <a href="index.html">Home</a>
-        <a href="rooms.html">Rooms</a>
-        <a href="services.html">Services</a>
-        <a href="about.html">About</a>
-        <a href="gallery.html">Gallery</a>
-        <a href="contact.html">Contact</a>
-        <a href="login.html" class="mobile-only">Login</a>
-        <a href="register.html" class="mobile-only active">Register</a>
-      </nav>
-
-      <div class="auth-buttons">
-        <a href="login.html" class="link-login">Login</a>
-        <a href="register.html" class="btn btn-gold">Register</a>
-      </div>
-
-      <button class="menu-toggle" id="menuToggle">&#9776;</button>
-    </header>
+    <header class="navbar" id="navbar"></header>
+    <script src="/js/navbar.js"></script>
 
     <main class="auth-wrap">
       <!-- Left image panel -->
@@ -44,7 +25,10 @@
         <div class="auth-side-text">
           <p class="tagline">Join Innova</p>
           <h2>Book faster. Stay better.</h2>
-          <p>Create a free account to book rooms, track your stay and request hotel services.</p>
+          <p>
+            Create a free account to book rooms, track your stay and request
+            hotel services.
+          </p>
         </div>
       </section>
 
@@ -72,7 +56,12 @@
               </div>
               <div class="field">
                 <label for="phone">Phone</label>
-                <input type="tel" id="phone" placeholder="10-digit number" maxlength="10" />
+                <input
+                  type="tel"
+                  id="phone"
+                  placeholder="10-digit number"
+                  maxlength="10"
+                />
                 <span class="error" id="phoneError"></span>
               </div>
             </div>
@@ -81,22 +70,44 @@
               <div class="field">
                 <label for="password">Password</label>
                 <div class="pass-wrap">
-                  <input type="password" id="password" placeholder="Min 6 characters" />
-                  <button type="button" class="pass-toggle" data-target="password">Show</button>
+                  <input
+                    type="password"
+                    id="password"
+                    placeholder="Min 6 characters"
+                  />
+                  <button
+                    type="button"
+                    class="pass-toggle"
+                    data-target="password"
+                  >
+                    Show
+                  </button>
                 </div>
                 <span class="error" id="passwordError"></span>
               </div>
               <div class="field">
                 <label for="confirmPassword">Confirm Password</label>
                 <div class="pass-wrap">
-                  <input type="password" id="confirmPassword" placeholder="Repeat password" />
-                  <button type="button" class="pass-toggle" data-target="confirmPassword">Show</button>
+                  <input
+                    type="password"
+                    id="confirmPassword"
+                    placeholder="Repeat password"
+                  />
+                  <button
+                    type="button"
+                    class="pass-toggle"
+                    data-target="confirmPassword"
+                  >
+                    Show
+                  </button>
                 </div>
                 <span class="error" id="confirmPasswordError"></span>
               </div>
             </div>
 
-            <button type="submit" class="btn btn-gold auth-btn">Create Account</button>
+            <button type="submit" class="btn btn-gold auth-btn">
+              Create Account
+            </button>
           </form>
 
           <p class="auth-switch">
