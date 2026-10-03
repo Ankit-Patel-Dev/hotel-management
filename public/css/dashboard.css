@@ -229,3 +229,33 @@ td small { color: #888; }
 }
 
 .quick-links { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* rooms, customers, services pages */
+.badge-available   { background: #eaf6ee; color: #1f6b41; }
+.badge-occupied    { background: #e8eefc; color: #2a4a9a; }
+.badge-maintenance { background: #fff4d6; color: #8a6a00; }
+.badge-unavailable { background: #fdecea; color: #8e271c; }
+
+.field textarea {
+    border: 1px solid #ccc;
+    padding: 10px;
+    font-family: "Montserrat", sans-serif;
+    font-size: 14px;
+    color: var(--navy);
+    outline: none;
+    resize: vertical;
+}
+.field textarea:focus { border-color: var(--gold); }
+.field input:disabled { color: #999; cursor: not-allowed; }
+
+.search-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+.search-row input {
+    flex: 1;
+    min-width: 200px;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    font-family: "Montserrat", sans-serif;
+    font-size: 14px;
+    outline: none;
+}
+.search-row input:focus { border-color: var(--gold); }

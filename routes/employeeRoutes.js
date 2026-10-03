@@ -81,13 +81,13 @@ router.get("/stats", async (req, res) => {
     try {
         const [rows] = await db.query(
             `SELECT SUM(status = 'Active') AS active,
-                    SUM(status = 'Terminated') AS terminated,
+                    SUM(status = 'Terminated') AS terminated_count,
                     SUM(status = 'Active' AND login_required = TRUE) AS with_login
              FROM employees`
         );
         res.json({
             active: Number(rows[0].active || 0),
-            terminated: Number(rows[0].terminated || 0),
+            terminated: Number(rows[0].terminated_count || 0),
             with_login: Number(rows[0].with_login || 0)
         });
     } catch (err) {

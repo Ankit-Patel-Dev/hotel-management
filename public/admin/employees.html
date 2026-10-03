@@ -14,10 +14,7 @@
   <body class="dash" data-roles="admin,manager">
     <aside class="sidebar">
       <a href="/index.html" class="logo">INNOVA<span>STAFF PORTAL</span></a>
-      <nav>
-        <a href="/employee/dashboard.html" id="dashLink">Dashboard</a>
-        <a href="employees.html" class="active">Employees</a>
-      </nav>
+      <nav id="sideNav"></nav>
       <div class="side-foot">
         <p id="welcome"></p>
         <button class="btn btn-gold" id="logoutBtn">Logout</button>
@@ -74,13 +71,25 @@
           <!-- login fields: only for Manager and Receptionist -->
           <div class="field login-field">
             <label for="empUsername">Login Username</label>
-            <input type="text" id="empUsername" placeholder="e.g. reception2" autocomplete="off" />
+            <input
+              type="text"
+              id="empUsername"
+              placeholder="e.g. reception2"
+              autocomplete="off"
+            />
           </div>
           <div class="field login-field">
             <label for="empPassword" id="passwordLabel">Password</label>
             <div class="pass-wrap">
-              <input type="password" id="empPassword" placeholder="Min 6 characters" autocomplete="new-password" />
-              <button type="button" class="pass-toggle" id="passToggle">Show</button>
+              <input
+                type="password"
+                id="empPassword"
+                placeholder="Min 6 characters"
+                autocomplete="new-password"
+              />
+              <button type="button" class="pass-toggle" id="passToggle">
+                Show
+              </button>
             </div>
           </div>
         </div>
@@ -92,7 +101,9 @@
       <div class="panel">
         <div class="panel-head">
           <h2>Staff List</h2>
-          <button class="btn btn-gold btn-sm" id="addBtn">+ Add Employee</button>
+          <button class="btn btn-gold btn-sm" id="addBtn">
+            + Add Employee
+          </button>
         </div>
 
         <div class="tabs" id="tabs">
@@ -104,10 +115,21 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>#</th><th>Name</th><th>Designation</th><th>Department</th><th>Joined</th><th>Salary</th><th>Status</th><th>Action</th></tr>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Designation</th>
+                <th>Department</th>
+                <th>Joined</th>
+                <th>Salary</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
             </thead>
             <tbody id="empRows">
-              <tr><td colspan="8" class="empty">Loading...</td></tr>
+              <tr>
+                <td colspan="8" class="empty">Loading...</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -115,6 +137,7 @@
     </main>
 
     <script src="../js/guard.js"></script>
+    <script src="../js/sidebar.js"></script>
     <script src="../js/room-info.js"></script>
     <script src="../js/employees.js"></script>
   </body>

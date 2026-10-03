@@ -11,16 +11,10 @@
     <link rel="stylesheet" href="../css/style.css" />
     <link rel="stylesheet" href="../css/dashboard.css" />
   </head>
-  <body class="dash" data-roles="manager,receptionist">
+  <body class="dash" data-roles="admin,manager,receptionist">
     <aside class="sidebar">
       <a href="/index.html" class="logo">INNOVA<span>STAFF PORTAL</span></a>
-      <nav>
-        <a href="dashboard.html">Dashboard</a>
-        <a href="bookings.html">Bookings</a>
-        <a href="payments.html" class="active">Payments</a>
-        <a href="services.html">Services</a>
-        <a href="/admin/employees.html" class="manager-only">Employees</a>
-      </nav>
+      <nav id="sideNav"></nav>
       <div class="side-foot">
         <p id="welcome"></p>
         <button class="btn btn-gold" id="logoutBtn">Logout</button>
@@ -62,10 +56,20 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>#</th><th>Guest</th><th>Room</th><th>Bill</th><th>Paid</th><th>Balance</th><th>Action</th></tr>
+              <tr>
+                <th>#</th>
+                <th>Guest</th>
+                <th>Room</th>
+                <th>Bill</th>
+                <th>Paid</th>
+                <th>Balance</th>
+                <th>Action</th>
+              </tr>
             </thead>
             <tbody id="billRows">
-              <tr><td colspan="7" class="empty">Loading...</td></tr>
+              <tr>
+                <td colspan="7" class="empty">Loading...</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -76,10 +80,21 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>#</th><th>Booking</th><th>Guest</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th><th>Action</th></tr>
+              <tr>
+                <th>#</th>
+                <th>Booking</th>
+                <th>Guest</th>
+                <th>Amount</th>
+                <th>Method</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
             </thead>
             <tbody id="paymentRows">
-              <tr><td colspan="8" class="empty">Loading...</td></tr>
+              <tr>
+                <td colspan="8" class="empty">Loading...</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -87,6 +102,7 @@
     </main>
 
     <script src="../js/guard.js"></script>
+    <script src="../js/sidebar.js"></script>
     <script src="../js/room-info.js"></script>
     <script src="../js/payments.js"></script>
   </body>
