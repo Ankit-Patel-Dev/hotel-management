@@ -1,0 +1,37 @@
+// builds the sidebar links for the logged-in role
+(async function () {
+    const nav = document.getElementById("sideNav");
+    if (!nav) return;
+
+    try {
+        const data = await (await fetch("/api/auth/me")).json();
+        if (!data.loggedIn) return;
+
+        const role = data.user.role;
+        const all = ["admin", "manager", "receptionist"];
+        const dashboard = role === "admin" ? "/admin/dashboard.html" : "/employee/dashboard.html";
+
+        // [label, link, who can see it]
+        const links = [
+            ["Dashboard", dashboard, all],
+            ["Bookings", "/employee/bookings.html", all],
+            ["Payments", "/employee/payments.html", all],
+            ["Services", "/employee/services.html", all],
+            ["Customers", "/admin/customers.html", all],
+            ["Rooms", "/admin/rooms.html", all],
+            ["Room Types", "/admin/room-types.html", ["admin"]],
+            ["Employees", "/admin/employees.html", ["admin", "manager"]],
+            ["Service Catalog", "/admin/services.html", ["admin", "manager"]]
+        ];
+
+        nav.innerHTML = links
+            .filter(function (l) { return l[2].includes(role); })
+            .map(function (l) {
+                const active = window.location.pathname === l[1] ? ' class="active"' : "";
+                return '<a href="' + l[1] + '"' + active + ">" + l[0] + "</a>";
+            })
+            .join("");
+    } catch (err) {
+        // the page still works without the sidebar links
+    }
+})();

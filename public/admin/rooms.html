@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rooms | Innova Hotel</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/dashboard.css" />
+  </head>
+  <body class="dash" data-roles="admin,manager,receptionist">
+    <aside class="sidebar">
+      <a href="/index.html" class="logo">INNOVA<span>STAFF PORTAL</span></a>
+      <nav id="sideNav"></nav>
+      <div class="side-foot">
+        <p id="welcome"></p>
+        <button class="btn btn-gold" id="logoutBtn">Logout</button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <div class="dash-head">
+        <h1>Rooms</h1>
+        <p>Room status and management</p>
+      </div>
+
+      <div class="panel pay-panel" id="panel" style="display: none">
+        <div class="panel-head"><h2 id="formTitle">Add Room</h2></div>
+        <div class="form-message" id="msg"></div>
+        <div class="emp-form">
+          <div class="field">
+            <label for="roomNumber">Room Number</label>
+            <input type="text" id="roomNumber" maxlength="10" />
+          </div>
+          <div class="field">
+            <label for="roomType">Room Type</label>
+            <select id="roomType"></select>
+          </div>
+          <div class="field">
+            <label for="roomFloor">Floor</label>
+            <input type="number" id="roomFloor" min="0" max="50" />
+          </div>
+          <div class="field" id="statusField">
+            <label for="roomStatus">Starting Status</label>
+            <select id="roomStatus">
+              <option>Available</option>
+              <option>Maintenance</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-gold" id="saveBtn">Save</button>
+        <button class="btn btn-outline-dark" id="cancelBtn">Cancel</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>All Rooms</h2>
+          <button class="btn btn-gold btn-sm" id="addBtn" style="display: none">+ Add Room</button>
+        </div>
+
+        <div class="tabs" id="tabs">
+          <button class="tab active" data-filter="all">All</button>
+          <button class="tab" data-filter="Available">Available</button>
+          <button class="tab" data-filter="Occupied">Occupied</button>
+          <button class="tab" data-filter="Maintenance">Maintenance</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Room</th><th>Type</th><th>Floor</th><th>Price</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="roomRows">
+              <tr><td colspan="6" class="empty">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <script src="../js/guard.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script src="../js/room-info.js"></script>
+    <script src="../js/admin-common.js"></script>
+    <script src="../js/admin-rooms.js"></script>
+  </body>
+</html>
