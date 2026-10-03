@@ -16,28 +16,8 @@
   </head>
   <body class="inner">
     <!-- Navbar: copy it from about.html, and move class="active" to the Contact link -->
-    <header class="navbar solid" id="navbar">
-      <a href="index.html" class="logo">INNOVA<span>LUXURY HOTEL</span></a>
-
-      <nav class="nav-links" id="navLinks">
-        <a href="index.html">Home</a>
-        <a href="rooms.html">Rooms</a>
-        <a href="services.html">Services</a>
-        <a href="about.html">About</a>
-        <a href="gallery.html">Gallery</a>
-        <a href="contact.html" class="active">Contact</a>
-        <a href="login.html" class="mobile-only">Login</a>
-        <a href="register.html" class="mobile-only">Register</a>
-      </nav>
-
-      <div class="auth-buttons">
-        <a href="login.html" class="link-login">Login</a>
-        <a href="register.html" class="btn btn-gold">Register</a>
-      </div>
-
-      <button class="menu-toggle" id="menuToggle">&#9776;</button>
-    </header>
-
+    <header class="navbar" id="navbar"></header>
+    <script src="/js/navbar.js"></script>
     <!-- Banner -->
     <section class="page-banner banner-contact">
       <p class="tagline">Contact</p>
@@ -114,9 +94,14 @@
               <span class="error" id="cMessageError"></span>
             </div>
 
-            <button type="submit" class="btn btn-gold send-btn">Send Message</button>
+            <button type="submit" class="btn btn-gold send-btn">
+              Send Message
+            </button>
             <!-- keep this note until messages are saved by a backend -->
-            <p class="form-note">Demo form: messages are checked in the browser and are not stored yet.</p>
+            <p class="form-note">
+              Demo form: messages are checked in the browser and are not stored
+              yet.
+            </p>
           </form>
         </div>
 
