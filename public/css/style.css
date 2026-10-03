@@ -22,6 +22,8 @@ body {
 }
 
 a { text-decoration: none; }
+/* keep the page width the same on short and long pages, so the navbar does not jump */
+html { scrollbar-gutter: stable; }
 
 h1, h2, h3, .logo, .price, .stats strong {
     font-family: "Cormorant Garamond", serif;
