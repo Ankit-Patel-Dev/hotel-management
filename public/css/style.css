@@ -630,3 +630,80 @@ h1, h2, h3, .logo, .price, .stats strong {
 
 
 
+/* ===== Account dropdown and mobile account section ===== */
+.account { position: relative; }
+
+.account-btn {
+    max-width: 170px;
+    padding: 9px 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: none;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.account-btn:hover,
+.account.open .account-btn {
+    border-color: var(--gold);
+    color: var(--gold);
+}
+
+.account-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 12px);
+    z-index: 120;
+    min-width: 210px;
+    padding: 8px 0;
+    background: var(--dark);
+    border-top: 2px solid var(--gold);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.account.open .account-menu { display: block; }
+
+.account-menu a,
+.account-menu button {
+    display: block;
+    width: 100%;
+    padding: 11px 20px;
+    background: none;
+    border: none;
+    text-align: left;
+    color: #ddd;
+    font-family: "Montserrat", sans-serif;
+    font-size: 13px;
+    letter-spacing: 1px;
+    cursor: pointer;
+}
+
+.account-menu a:hover,
+.account-menu button:hover,
+.account-menu a.active {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--gold);
+}
+
+.menu-sep {
+    height: 1px;
+    margin: 6px 0;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* "My Account" label inside the phone menu */
+.nav-label {
+    padding: 18px 0 6px;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+}
