@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gallery | Innova Hotel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/inner.css" />
+    <link rel="stylesheet" href="css/gallery.css" />
+  </head>
+  <body class="inner">
+    <!-- Navbar -->
+    <header class="navbar solid" id="navbar">
+      <a href="index.html" class="logo">INNOVA<span>LUXURY HOTEL</span></a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="rooms.html">Rooms</a>
+        <a href="services.html">Services</a>
+        <a href="about.html">About</a>
+        <a href="gallery.html" class="active">Gallery</a>
+        <a href="contact.html">Contact</a>
+        <a href="login.html" class="mobile-only">Login</a>
+        <a href="register.html" class="mobile-only">Register</a>
+      </nav>
+
+      <div class="auth-buttons">
+        <a href="login.html" class="link-login">Login</a>
+        <a href="register.html" class="btn btn-gold">Register</a>
+      </div>
+
+      <button class="menu-toggle" id="menuToggle">&#9776;</button>
+    </header>
+
+    <!-- Banner -->
+    <section class="page-banner banner-gallery">
+      <p class="tagline">Gallery</p>
+      <h1>A Look Inside Innova</h1>
+      <p>Rooms, dining and the spaces you will enjoy.</p>
+    </section>
+
+    <!-- Photos -->
+    <section class="section gallery-section">
+      <div class="filter-bar" id="filterBar">
+        <button class="filter-btn active" data-cat="all">All</button>
+        <button class="filter-btn" data-cat="rooms">Rooms</button>
+        <button class="filter-btn" data-cat="dining">Dining</button>
+        <button class="filter-btn" data-cat="facilities">Facilities</button>
+        <button class="filter-btn" data-cat="exterior">Exterior</button>
+      </div>
+
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+
+    <!-- Call to action -->
+    <section class="cta">
+      <h2>Like What You See?</h2>
+      <p>Choose a room and book your stay.</p>
+      <a href="rooms.html" class="btn btn-gold">View Rooms</a>
+    </section>
+
+    <!-- Enlarged photo viewer -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" aria-hidden="true">
+      <button type="button" class="lb-close" id="lbClose" aria-label="Close">&times;</button>
+      <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="Previous photo">&#10094;</button>
+      <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="Next photo">&#10095;</button>
+
+      <figure class="lb-figure">
+        <img id="lbImage" alt="" />
+        <figcaption>
+          <strong id="lbTitle"></strong>
+          <span id="lbText"></span>
+          <small id="lbCount"></small>
+        </figcaption>
+      </figure>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-grid">
+        <div>
+          <h3 class="footer-logo">INNOVA</h3>
+          <p>A comfortable and elegant stay in the heart of Prayagraj.</p>
+        </div>
+        <div>
+          <h4>Quick Links</h4>
+          <a href="rooms.html">Rooms</a>
+          <a href="services.html">Services</a>
+          <a href="gallery.html">Gallery</a>
+          <a href="contact.html">Contact</a>
+        </div>
+        <div>
+          <h4>Account</h4>
+          <a href="login.html">Login</a>
+          <a href="register.html">Register</a>
+          <a href="staff-login.html">Staff Login</a>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <p>Prayagraj, Uttar Pradesh</p>
+          <p>+91 98765 43210</p>
+          <p>info@innovahotel.com</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        &copy; 2026 Innova Hotel &middot; Team Innova, IERT Prayagraj
+      </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="js/gallery.js"></script>
+  </body>
+</html>

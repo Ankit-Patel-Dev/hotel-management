@@ -1,0 +1,156 @@
+/* ===== Gallery page ===== */
+
+.banner-gallery {
+    background:
+        linear-gradient(rgba(13, 21, 38, 0.55), rgba(13, 21, 38, 0.75)),
+        url("../images/hotel/gallery-banner.jpg") center / cover no-repeat,
+        linear-gradient(135deg, #3a506b, #0d1526);
+}
+
+.section.gallery-section {
+    padding: 60px 20px 90px;
+    background: var(--light-bg);
+}
+
+/* ---------- Grid ---------- */
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: 20px;
+    max-width: 1250px;
+    margin: 0 auto;
+}
+
+.tile {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    padding: 0;
+    border: none;
+    overflow: hidden;
+    cursor: zoom-in;
+    background: linear-gradient(135deg, #3a506b, #14213d);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    animation: tile-in 0.4s ease both;
+}
+
+.tile img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.tile:hover img,
+.tile:focus-visible img { transform: scale(1.06); }
+
+.tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.tile-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 35px 16px 14px;
+    text-align: left;
+    color: white;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.2;
+    background: linear-gradient(transparent, rgba(13, 21, 38, 0.85));
+}
+
+@keyframes tile-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Viewer ---------- */
+.lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(13, 21, 38, 0.96);
+}
+
+.lightbox.open { display: flex; }
+
+.lb-figure {
+    max-width: 92vw;
+    margin: 0;
+    text-align: center;
+    color: white;
+}
+
+.lb-figure img {
+    display: block;
+    max-width: 92vw;
+    max-height: 72vh;
+    margin: 0 auto;
+    object-fit: contain;
+}
+
+.lb-figure figcaption { margin-top: 16px; }
+
+.lb-figure strong {
+    display: block;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--gold);
+}
+
+.lb-figure span { display: block; font-size: 14px; color: #ccc; }
+.lb-figure small { display: block; margin-top: 8px; font-size: 12px; letter-spacing: 2px; color: #888; }
+
+.lightbox button {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.lightbox button:hover,
+.lightbox button:focus-visible { background: var(--gold); border-color: var(--gold); }
+
+.lb-close {
+    top: 18px;
+    right: 22px;
+    width: 46px;
+    height: 46px;
+    font-size: 30px;
+    line-height: 1;
+}
+
+.lb-nav {
+    top: 50%;
+    width: 50px;
+    height: 64px;
+    margin-top: -32px;
+    font-size: 22px;
+}
+
+.lb-prev { left: 18px; }
+.lb-next { right: 18px; }
+
+@media (max-width: 700px) {
+    .section.gallery-section { padding: 45px 15px 70px; }
+    .lb-nav { top: auto; bottom: 22px; margin-top: 0; width: 56px; height: 46px; }
+    .lb-prev { left: 22px; }
+    .lb-next { right: 22px; }
+    .lb-figure img { max-height: 62vh; }
+    .tile-caption { font-size: 19px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tile { animation: none; }
+    .tile img { transition: none; }
+}
