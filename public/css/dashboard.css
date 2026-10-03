@@ -148,7 +148,7 @@ td small { color: #888; }
 .badge-completed  { background: #eee; color: #555; }
 .badge-cancelled  { background: #fdecea; color: #8e271c; }
 
-@media (max-width: 900px) {
+/* @media (max-width: 900px) {
     body.dash { display: block; }
     .sidebar {
         position: static;
@@ -165,7 +165,7 @@ td small { color: #888; }
     .side-foot .btn { width: auto; margin: 0; }
     .dash-main { padding: 25px 15px; }
     .dash-head h1 { font-size: 34px; }
-}
+} */
 
 /* payments */
 .badge-paid     { background: #eaf6ee; color: #1f6b41; }
@@ -304,4 +304,68 @@ td small { color: #888; }
     body.dash { display: block; background: white; }
     .dash-main { padding: 0; }
     .panel, .stat { box-shadow: none; break-inside: avoid; border: 1px solid #ddd; }
+}
+
+/* ===== Staff pages on phones and tablets ===== */
+
+/* the menu button is hidden on desktop */
+.side-toggle { display: none; }
+
+@media (max-width: 900px) {
+    body.dash { display: block; }
+
+    /* the sidebar becomes a slim top bar */
+    .sidebar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        height: auto;
+        max-height: 100vh;
+        overflow-y: auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 20px;
+    }
+
+    .sidebar .logo { margin: 0; font-size: 24px; }
+
+    .side-toggle {
+        display: block;
+        padding: 6px 12px;
+        background: none;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        font-size: 24px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    /* links and logout stay hidden until the button is tapped */
+    .sidebar nav,
+    .sidebar .side-foot {
+        display: none;
+        width: 100%;
+    }
+
+    .sidebar.open nav {
+        display: block;
+        margin-top: 15px;
+    }
+
+    .sidebar.open .side-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 15px 0 0;
+        padding-top: 15px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .side-foot .btn { width: auto; margin: 0; }
+
+    .dash-main { padding: 25px 15px; }
+    .dash-head h1 { font-size: 34px; }
 }

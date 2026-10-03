@@ -1,7 +1,19 @@
-// builds the sidebar links for the logged-in role
+// builds the sidebar links for the logged-in role, plus the phone menu button
 (async function () {
     const nav = document.getElementById("sideNav");
     if (!nav) return;
+
+    // menu button: only visible on phones (the CSS hides it on desktop)
+    const aside = nav.closest(".sidebar");
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "side-toggle";
+    toggle.setAttribute("aria-label", "Menu");
+    toggle.innerHTML = "&#9776;";
+    toggle.addEventListener("click", function () {
+        aside.classList.toggle("open");
+    });
+    aside.insertBefore(toggle, nav);
 
     try {
         const data = await (await fetch("/api/auth/me")).json();
