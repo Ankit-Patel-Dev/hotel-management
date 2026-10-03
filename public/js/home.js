@@ -1,4 +1,4 @@
-// load the room cards on the home page from MySQL
+// load the room cards and the numbers on the home page from MySQL
 async function loadHomeRooms() {
     const box = document.getElementById("homeRooms");
 
@@ -20,9 +20,25 @@ async function loadHomeRooms() {
                 "</div>"
             );
         }).join("");
+
+        // numbers: rooms that can be booked (not in maintenance) and number of room types
+        const rooms = types.reduce(function (sum, t) { return sum + Number(t.available_rooms); }, 0);
+        document.getElementById("statRooms").textContent = rooms;
+        document.getElementById("statTypes").textContent = types.length;
     } catch (err) {
         box.innerHTML = '<p class="center">Rooms could not be loaded right now.</p>';
     }
 }
 
+async function loadHomeServices() {
+    try {
+        const response = await fetch("/api/services");
+        const services = await response.json();
+        document.getElementById("statServices").textContent = services.length;
+    } catch (err) {
+        // leave the dash
+    }
+}
+
 loadHomeRooms();
+loadHomeServices();
