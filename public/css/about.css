@@ -1,0 +1,119 @@
+/* ===== About page ===== */
+
+.banner-about {
+    background:
+        linear-gradient(rgba(13, 21, 38, 0.6), rgba(13, 21, 38, 0.75)),
+        url("../images/hotel/about-banner.jpg") center / cover no-repeat,
+        linear-gradient(135deg, #3a506b, #0d1526);
+}
+
+.wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+/* story: text on one side, picture on the other */
+.split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 60px;
+    align-items: center;
+}
+
+.split p { margin-bottom: 15px; }
+
+.story-img {
+    height: 420px;
+    background:
+        url("../images/hotel/about.jpg") center / cover no-repeat,
+        linear-gradient(135deg, #3a506b, #14213d);
+}
+
+/* values */
+.values-band { background: var(--light-bg); }
+
+.values-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 25px;
+    margin-top: 40px;
+}
+
+.value {
+    padding: 30px 25px;
+    background: white;
+    border-top: 3px solid var(--gold);
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.06);
+}
+
+.value h3 { font-size: 26px; color: var(--navy); margin: 6px 0; }
+.value p { font-size: 14px; color: #666; }
+
+/* numbers band */
+.numbers {
+    padding: 60px 20px;
+    background: var(--dark);
+    color: #bbb;
+}
+
+.numbers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 30px;
+    max-width: 1000px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.numbers strong {
+    display: block;
+    font-family: "Cormorant Garamond", serif;
+    font-size: 52px;
+    line-height: 1;
+    color: var(--gold);
+}
+
+.numbers span {
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+/* team */
+.team-sub { margin-bottom: 40px; color: #888; }
+
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 25px;
+}
+
+.member {
+    padding: 28px 15px;
+    text-align: center;
+    background: var(--light-bg);
+    border-bottom: 3px solid var(--gold);
+}
+
+.avatar {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--navy);
+    color: var(--gold);
+    font-family: "Cormorant Garamond", serif;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.member h3 { font-size: 22px; color: var(--navy); line-height: 1.2; }
+.member p { font-size: 13px; color: #888; }
+
+@media (max-width: 900px) {
+    .split { grid-template-columns: minmax(0, 1fr); gap: 35px; }
+    .story-img { height: 280px; }
+}
