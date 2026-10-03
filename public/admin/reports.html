@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reports | Innova Hotel</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/dashboard.css" />
+  </head>
+  <body class="dash" data-roles="admin,manager">
+    <aside class="sidebar">
+      <a href="/index.html" class="logo">INNOVA<span>STAFF PORTAL</span></a>
+      <nav id="sideNav"></nav>
+      <div class="side-foot">
+        <p id="welcome"></p>
+        <button class="btn btn-gold" id="logoutBtn">Logout</button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <div class="dash-head">
+        <h1>Reports</h1>
+        <p>
+          Revenue, occupancy and guest activity
+          <button class="btn btn-outline-dark btn-sm no-print" id="printBtn" style="margin-left: 12px">Print</button>
+        </p>
+      </div>
+
+      <p id="reportError" class="empty" role="alert" hidden style="color: #c0392b"></p>
+
+      <div class="stat-grid">
+        <div class="stat"><strong id="kRevenue">-</strong><span>Total revenue</span></div>
+        <div class="stat"><strong id="kMonth">-</strong><span>This month</span></div>
+        <div class="stat"><strong id="kOutstanding">-</strong><span>Outstanding</span></div>
+        <div class="stat"><strong id="kBookings">-</strong><span>Total bookings</span></div>
+        <div class="stat"><strong id="kOccupancy">-</strong><span>Occupancy, 30 days</span></div>
+      </div>
+
+      <div class="report-grid">
+        <div class="panel">
+          <div class="panel-head"><h2>Revenue per Month</h2></div>
+          <div id="monthlyBars"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Revenue by Payment Method</h2></div>
+          <div id="methodBars"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Room Type Performance</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Type</th><th>Bookings</th><th>Nights</th><th>Booked Value</th></tr></thead>
+              <tbody id="typeRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Occupancy and Status</h2></div>
+          <p class="report-note">Rooms booked over the last 30 days, out of all rooms that can be sold.</p>
+          <div class="big-number" id="occupancyBig">-</div>
+          <p class="report-note" style="margin-top: 18px">Rooms right now</p>
+          <div class="badge-row" id="roomStatus"></div>
+          <p class="report-note">All bookings</p>
+          <div class="badge-row" id="bookingStatus"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Services Revenue</h2></div>
+          <div id="serviceBars"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Top Customers</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Guest</th><th>Bookings</th><th>Paid</th></tr></thead>
+              <tbody id="customerRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel" style="grid-column: 1 / -1">
+          <div class="panel-head"><h2>Outstanding Balances</h2></div>
+          <p class="report-note" id="outstandingNote"></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Booking</th><th>Guest</th><th>Bill</th><th>Paid</th><th>Balance</th></tr></thead>
+              <tbody id="balanceRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="../js/guard.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script src="../js/room-info.js"></script>
+    <script src="../js/reports.js"></script>
+  </body>
+</html>
