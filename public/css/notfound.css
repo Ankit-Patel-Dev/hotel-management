@@ -1,0 +1,66 @@
+/* ===== 404 page ===== */
+
+.notfound {
+    min-height: calc(100vh - var(--nav-h));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+    color: white;
+    background:
+        linear-gradient(rgba(13, 21, 38, 0.9), rgba(13, 21, 38, 0.96)),
+        linear-gradient(135deg, #3a506b, #0d1526);
+}
+
+.nf-box { max-width: 640px; }
+
+.nf-code {
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(110px, 24vw, 220px);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: 6px;
+    color: var(--gold);
+    margin-bottom: 15px;
+}
+
+.notfound h1 {
+    font-size: clamp(32px, 6vw, 52px);
+    font-weight: 600;
+    line-height: 1.15;
+    margin-bottom: 12px;
+}
+
+.nf-text {
+    font-weight: 300;
+    color: #ccc;
+    margin-bottom: 18px;
+}
+
+.nf-path {
+    margin-bottom: 30px;
+    font-size: 13px;
+    color: #888;
+}
+
+.nf-path code {
+    display: inline-block;
+    max-width: 100%;
+    padding: 3px 10px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--gold);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.nf-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+@media (max-width: 500px) {
+    .nf-buttons .btn { width: 100%; max-width: 260px; text-align: center; }
+}
