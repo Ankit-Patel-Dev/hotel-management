@@ -16,34 +16,18 @@
   </head>
   <body class="inner">
     <!-- Navbar -->
-    <header class="navbar solid" id="navbar">
-      <a href="index.html" class="logo">INNOVA<span>LUXURY HOTEL</span></a>
-
-      <nav class="nav-links" id="navLinks">
-        <a href="index.html">Home</a>
-        <a href="rooms.html">Rooms</a>
-        <a href="services.html">Services</a>
-        <a href="about.html">About</a>
-        <a href="gallery.html">Gallery</a>
-        <a href="contact.html">Contact</a>
-        <a href="login.html" class="mobile-only">Login</a>
-        <a href="register.html" class="mobile-only">Register</a>
-      </nav>
-
-      <div class="auth-buttons">
-        <a href="login.html" class="link-login">Login</a>
-        <a href="register.html" class="btn btn-gold">Register</a>
-      </div>
-
-      <button class="menu-toggle" id="menuToggle">&#9776;</button>
-    </header>
+    <header class="navbar" id="navbar"></header>
+    <script src="/js/navbar.js"></script>
 
     <main class="auth-wrap">
       <section class="auth-side staff-side">
         <div class="auth-side-text">
           <p class="tagline">Staff Portal</p>
           <h2>Run the hotel, smoothly.</h2>
-          <p>Admins, managers and receptionists sign in here to manage rooms, bookings and guests.</p>
+          <p>
+            Admins, managers and receptionists sign in here to manage rooms,
+            bookings and guests.
+          </p>
         </div>
       </section>
 
@@ -51,22 +35,40 @@
         <div class="auth-box">
           <p class="tagline dark">Staff Login</p>
           <h1>Staff sign in</h1>
-          <p class="auth-sub">Authorised personnel only. Use your staff username.</p>
+          <p class="auth-sub">
+            Authorised personnel only. Use your staff username.
+          </p>
 
           <div class="form-message" id="formMessage"></div>
 
           <form id="staffLoginForm" novalidate>
             <div class="field">
               <label for="username">Username</label>
-              <input type="text" id="username" placeholder="e.g. reception1" autocomplete="username" />
+              <input
+                type="text"
+                id="username"
+                placeholder="e.g. reception1"
+                autocomplete="username"
+              />
               <span class="error" id="usernameError"></span>
             </div>
 
             <div class="field">
               <label for="password">Password</label>
               <div class="pass-wrap">
-                <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" />
-                <button type="button" class="pass-toggle" data-target="password">Show</button>
+                <input
+                  type="password"
+                  id="password"
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                />
+                <button
+                  type="button"
+                  class="pass-toggle"
+                  data-target="password"
+                >
+                  Show
+                </button>
               </div>
               <span class="error" id="passwordError"></span>
             </div>
