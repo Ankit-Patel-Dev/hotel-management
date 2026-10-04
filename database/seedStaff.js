@@ -2,7 +2,7 @@ const bcrypt = require("bcrypt");
 const db = require("../config/db");
 const staff = [
   {
-    name: "Rohit Sharma",
+    name: "Shivendra Kumar Bhashker",
     username: "manager1",
     password: process.env.MANAGER_PASSWORD,
     designation: "Manager",
@@ -11,7 +11,7 @@ const staff = [
     salary: 40000,
   },
   {
-    name: "Neha Verma",
+    name: "Nikhil Verma",
     username: "reception1",
     password: process.env.RECEPTION_PASSWORD,
     designation: "Receptionist",
