@@ -16,9 +16,9 @@
     ["Home", "/index.html"],
     ["Rooms", "/rooms.html"],
     ["Services", "/services.html"],
-    ["About", "/about.html"],
     ["Gallery", "/gallery.html"],
     ["Contact", "/contact.html"],
+    ["About", "/about.html"],
   ];
 
   // links shown for each kind of user (these only decide what is displayed,
