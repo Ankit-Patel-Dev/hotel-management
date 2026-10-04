@@ -800,3 +800,10 @@ h3,
   text-transform: uppercase;
   color: var(--gold);
 }
+
+/* the solid navbar always has the same height as the space the pages leave for it, so no gap shows */
+.navbar.solid {
+    height: var(--nav-h, 80px);
+    padding-top: 0;
+    padding-bottom: 0;
+}
