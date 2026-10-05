@@ -12,7 +12,7 @@ if (!process.env.SESSION_SECRET) {
 }
 
 const app = express();
-
+app.set("trust proxy", 1);
 app.disable("x-powered-by");   // do not advertise that this is Express
 
 // small security headers
