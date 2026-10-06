@@ -31,7 +31,7 @@ Download Git for Windows:
 
 https://git-scm.com/install/windows
 
-After installation, open Command Prompt, PowerShell, Git Bash, or the VS Code terminal and check:
+After installation, open for  Command Prompt, PowerShell, Git Bash, or the VS Code terminal and check:
 
 ```bash
 git --version
