@@ -978,4 +978,4 @@ https://code.visualstudio.com/
 **Project:** Hotel Management System  
 **Team:** Innova  
 **Institute:** IERT, Prayagraj  
-**Repository:** `hotel-management`
+**Repository:** `hotel-management'.
