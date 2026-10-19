@@ -163,7 +163,8 @@ async function initCustomer() {
             fetch("/api/payments/my-bills"),
             fetch("/api/payments/my")
         ]);
-        if (!results[0].ok || !results[1].ok) return; // guard.js redirects if not logged in
+
+        if (!results[0].ok || !results[1].ok) return;
 
         const billList = await results[0].json();
         const payList = await results[1].json();
@@ -172,44 +173,190 @@ async function initCustomer() {
             ? '<p class="no-rooms" style="display:block">No bills yet. A bill appears once the hotel confirms your booking.</p>'
             : billList.map(function (b) {
                 const settled = b.balance <= 0;
+
+                const payButton = !settled
+                    ? '<button class="btn btn-gold btn-sm" data-online-pay="' +
+                      Number(b.booking_id) + '">Pay Online</button>'
+                    : '<span class="badge badge-paid">Settled</span>';
+
                 return (
                     '<div class="booking-card">' +
-                        "<div>" +
-                            '<p class="room-tag">Booking #' + b.booking_id + "</p>" +
-                            "<h3>" + escapeHtml(b.type_name) + " &middot; Room " + escapeHtml(b.room_number) + "</h3>" +
-                            "<p>" + b.check_in + " &rarr; " + b.check_out + "</p>" +
-                            '<p class="bill-lines">Room ' + rupees(b.room_charge) + " &middot; Services " + rupees(b.services_total) +
-                            " &middot; Total " + rupees(b.total) + " &middot; Paid " + rupees(b.paid) + "</p>" +
-                        "</div>" +
+                        '<div>' +
+                            '<p class="room-tag">Booking #' + Number(b.booking_id) + '</p>' +
+                            '<h3>' + escapeHtml(b.type_name) +
+                            ' &middot; Room ' + escapeHtml(b.room_number) + '</h3>' +
+                            '<p>' + escapeHtml(b.check_in) + ' &rarr; ' +
+                            escapeHtml(b.check_out) + '</p>' +
+                            '<p class="bill-lines">Room ' + rupees(b.room_charge) +
+                            ' &middot; Services ' + rupees(b.services_total) +
+                            ' &middot; Total ' + rupees(b.total) +
+                            ' &middot; Paid ' + rupees(b.paid) + '</p>' +
+                        '</div>' +
                         '<div class="booking-side">' +
-                            '<span class="badge ' + (settled ? "badge-paid" : "badge-pending") + '">' + (settled ? "Settled" : "Balance due") + "</span>" +
-                            '<p class="price">' + rupees(b.balance) + "</p>" +
-                        "</div>" +
-                    "</div>"
+                            '<span class="badge ' +
+                            (settled ? 'badge-paid' : 'badge-pending') + '">' +
+                            (settled ? 'Settled' : 'Balance due') + '</span>' +
+                            '<p class="price">' + rupees(b.balance) + '</p>' +
+                            payButton +
+                        '</div>' +
+                    '</div>'
                 );
-            }).join("");
+            }).join('');
 
         myPayments.innerHTML = payList.length === 0
             ? '<p class="no-rooms" style="display:block">No payments yet.</p>'
             : payList.map(function (p) {
                 return (
                     '<div class="booking-card">' +
-                        "<div>" +
-                            '<p class="room-tag">Payment #' + p.payment_id + " &middot; Booking #" + p.booking_id + "</p>" +
-                            "<h3>" + p.payment_method + "</h3>" +
-                            "<p>" + p.payment_date + "</p>" +
-                        "</div>" +
+                        '<div>' +
+                            '<p class="room-tag">Payment #' + Number(p.payment_id) +
+                            ' &middot; Booking #' + Number(p.booking_id) + '</p>' +
+                            '<h3>' + escapeHtml(p.payment_method) + '</h3>' +
+                            '<p>' + escapeHtml(p.payment_date) + '</p>' +
+                        '</div>' +
                         '<div class="booking-side">' +
-                            '<span class="badge badge-' + p.payment_status.toLowerCase() + '">' + p.payment_status + "</span>" +
-                            '<p class="price">' + rupees(p.amount) + "</p>" +
-                        "</div>" +
-                    "</div>"
+                            '<span class="badge badge-' +
+                            escapeHtml(p.payment_status.toLowerCase()) + '">' +
+                            escapeHtml(p.payment_status) + '</span>' +
+                            '<p class="price">' + rupees(p.amount) + '</p>' +
+                        '</div>' +
+                    '</div>'
                 );
-            }).join("");
+            }).join('');
+
     } catch (err) {
-        myBills.innerHTML = '<p class="no-rooms" style="display:block">Could not load your payments.</p>';
+        console.error(err);
+        myBills.innerHTML =
+            '<p class="no-rooms" style="display:block">Could not load your payments.</p>';
     }
 }
 
-if (billRows) initStaff();
-if (myBills) initCustomer();
+// Handle clicks on dynamically rendered Pay Online buttons.
+if (myBills) {
+    myBills.addEventListener('click', async function (event) {
+        const button = event.target.closest('button[data-online-pay]');
+        if (!button) return;
+
+        if (typeof Razorpay === 'undefined') {
+            alert('Razorpay Checkout did not load. Refresh the page and try again.');
+            return;
+        }
+
+        const bookingId = Number(button.dataset.onlinePay);
+
+        if (!Number.isSafeInteger(bookingId) || bookingId <= 0) {
+            alert('Invalid booking.');
+            return;
+        }
+
+        button.disabled = true;
+        const originalText = button.textContent;
+        button.textContent = 'Preparing payment...';
+
+        try {
+            // The server calculates the actual outstanding amount.
+            const orderResponse = await fetch('/api/payments/razorpay/order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ booking_id: bookingId })
+            });
+
+            const order = await orderResponse.json();
+
+            if (!orderResponse.ok) {
+                throw new Error(order.error || 'Could not create payment order.');
+            }
+
+            const checkout = new Razorpay({
+                key: order.key_id,
+                amount: order.amount,
+                currency: order.currency,
+                name: 'Innova Hotel',
+                description: 'Payment for booking #' + bookingId,
+                order_id: order.order_id,
+
+                handler: async function (response) {
+                    try {
+                        const verifyResponse = await fetch(
+                            '/api/payments/razorpay/verify',
+                            {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    booking_id: bookingId,
+                                    razorpay_order_id: response.razorpay_order_id,
+                                    razorpay_payment_id: response.razorpay_payment_id,
+                                    razorpay_signature: response.razorpay_signature
+                                })
+                            }
+                        );
+
+                        const result = await verifyResponse.json();
+
+                        if (!verifyResponse.ok) {
+                            throw new Error(
+                                result.error || 'Payment verification failed.'
+                            );
+                        }
+
+                        alert('Payment verified successfully.');
+
+// Reload bills and payment history.
+await initCustomer();
+
+// Restore the button state.
+button.disabled = false;
+button.textContent = originalText;
+
+                    } catch (err) {
+                        console.error(err);
+                        alert(
+                            'Payment verification could not be completed. ' +
+                            'Check your payment history before attempting another payment.'
+                        );
+                    } finally {
+                        button.disabled = false;
+                        button.textContent = originalText;
+                    }
+                },
+
+                modal: {
+                    ondismiss: function () {
+                        button.disabled = false;
+                        button.textContent = originalText;
+                    }
+                },
+
+                theme: {
+                    color: '#b9975b'
+                }
+            });
+
+            checkout.on('payment.failed', function (response) {
+                console.error('Razorpay payment failed:', response.error);
+                alert(
+                    'Payment failed or was not completed. ' +
+                    'Check your payment history before trying again.'
+                );
+                button.disabled = false;
+                button.textContent = originalText;
+            });
+
+            checkout.open();
+
+        } catch (err) {
+            console.error(err);
+            alert(err.message || 'Could not start the online payment.');
+            button.disabled = false;
+            button.textContent = originalText;
+        }
+    });
+}
+// Initialize the payment section on the correct dashboard.
+if (myBills && myPayments) {
+    initCustomer();
+}
+
+if (billRows && paymentRows) {
+    initStaff();
+}
