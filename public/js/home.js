@@ -62,5 +62,20 @@ async function loadHomeServices() {
     }
 }
 
+// "Book Your Stay": go to room search when logged in, to register when not
+async function fixBookStayButton() {
+    const btn = document.getElementById("bookStayBtn");
+    if (!btn) return;
+
+    try {
+        const response = await fetch("/api/auth/me");
+        const data = await response.json();
+        btn.href = data.loggedIn ? "rooms.html" : "register.html?next=rooms.html";
+    } catch (err) {
+        // server unreachable: leave the link as it is (register.html)
+    }
+}
+
 loadHomeRooms();
 loadHomeServices();
+fixBookStayButton();
