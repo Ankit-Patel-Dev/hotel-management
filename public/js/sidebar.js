@@ -48,3 +48,6 @@
         // the page still works without the sidebar links
     }
 })();
+const accessScript = document.createElement("script");
+accessScript.src = "/js/access-toggle.js";
+document.body.appendChild(accessScript);
