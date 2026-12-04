@@ -6,6 +6,8 @@ const router = express.Router();
 
 const staffOnly = requireRole("admin", "manager", "receptionist");
 const reportRoles = requireRole("admin", "manager");
+// who may mark other employees (guards, cleaners...) In or Out. Same people who manage employees.
+const employeeControl = requireRole("admin", "manager");
 
 // the admin is stored in admins, manager and receptionist in employees
 function staffColumn(user) {
@@ -187,6 +189,103 @@ router.post("/guest", staffOnly, async (req, res) => {
             try { await conn.rollback(); } catch (_) {}
         }
         console.error("Could not log guest movement:", err);
+        res.status(500).json({ error: "Could not save the entry." });
+    } finally {
+        if (conn) conn.release();
+    }
+});
+
+// ================= Employees without a login (guards, cleaners...) =================
+// admin and manager press In / Out for them (testing stand-in for card or fingerprint scan)
+
+// GET /api/access/employees  (active employees and whether each is In or Out)
+router.get("/employees", employeeControl, async (req, res) => {
+    try {
+        const [rows] = await db.query(`
+            SELECT e.employee_id, e.name, e.designation, e.department,
+                   (SELECT a.direction FROM access_log a
+                     WHERE a.employee_id = e.employee_id
+                     ORDER BY a.logged_at DESC, a.log_id DESC LIMIT 1) AS state
+            FROM employees e
+            WHERE e.status = 'Active'
+            ORDER BY e.name
+        `);
+
+        res.json(rows.map(function (row) {
+            return { ...row, state: row.state || "Out" };
+        }));
+    } catch (err) {
+        console.error("Could not load employee movement:", err);
+        res.status(500).json({ error: "Could not load employees." });
+    }
+});
+
+// POST /api/access/employee  (mark one employee In or Out)
+router.post("/employee", employeeControl, async (req, res) => {
+    const employeeId = Number.parseInt(req.body.employee_id, 10);
+    const direction = String(req.body.direction || "");
+
+    if (!Number.isSafeInteger(employeeId) || employeeId <= 0) {
+        return res.status(400).json({ error: "Choose a valid employee." });
+    }
+
+    if (direction !== "In" && direction !== "Out") {
+        return res.status(400).json({ error: "Direction must be In or Out." });
+    }
+
+    let conn;
+
+    try {
+        conn = await db.getConnection();
+        await conn.beginTransaction();
+
+        // lock the employee row, so two quick clicks cannot both read the same state
+        const [found] = await conn.query(
+            "SELECT status FROM employees WHERE employee_id = ? FOR UPDATE",
+            [employeeId]
+        );
+
+        if (found.length === 0) {
+            await conn.rollback();
+            return res.status(404).json({ error: "Employee not found." });
+        }
+
+        if (found[0].status !== "Active") {
+            await conn.rollback();
+            return res.status(400).json({ error: "This employee is terminated." });
+        }
+
+        const [last] = await conn.query(
+            `SELECT direction FROM access_log WHERE employee_id = ? ${NEWEST_FIRST} LIMIT 1`,
+            [employeeId]
+        );
+
+        const inside = last.length > 0 && last[0].direction === "In";
+
+        if (direction === "In" && inside) {
+            await conn.rollback();
+            return res.status(400).json({ error: "This employee is already marked In." });
+        }
+
+        if (direction === "Out" && !inside) {
+            await conn.rollback();
+            return res.status(400).json({ error: "This employee is not marked In." });
+        }
+
+        const user = req.session.user;
+
+        await conn.query(
+            "INSERT INTO access_log (employee_id, direction, recorded_by) VALUES (?, ?, ?)",
+            [employeeId, direction, user.name + " (" + user.role + ")"]
+        );
+
+        await conn.commit();
+        res.status(201).json({ message: "Employee marked " + direction + ".", state: direction });
+    } catch (err) {
+        if (conn) {
+            try { await conn.rollback(); } catch (_) {}
+        }
+        console.error("Could not log employee movement:", err);
         res.status(500).json({ error: "Could not save the entry." });
     } finally {
         if (conn) conn.release();
