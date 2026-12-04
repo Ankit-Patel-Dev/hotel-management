@@ -51,12 +51,23 @@ router.post("/register", async (req, res) => {
     // never store the plain password, only the bcrypt hash
     const hash = await bcrypt.hash(password, 10);
 
-    await db.query(
+    const result = await db.query(
       "INSERT INTO customers (name, email, password_hash, phone) VALUES (?, ?, ?, ?)",
       [name, email, hash, phone],
     );
 
-    res.status(201).json({ message: "Account created. You can login now." });
+    // log the new customer in straight away, same as the login route does
+    await startSession(req, {
+      id: result[0].insertId,
+      name: name,
+      role: "customer",
+    });
+
+    res.status(201).json({
+      message: "Account created.",
+      role: "customer",
+      redirect: "customer/dashboard.html",
+    });
   } catch (err) {
     console.log(err);
     res.status(500).json({ error: "Could not create account." });

@@ -52,6 +52,12 @@ function getNext() {
     return null;
 }
 
+// keep the "next" page when the guest switches from login to register
+const registerLink = document.getElementById("registerLink");
+if (registerLink && getNext()) {
+    registerLink.href = "register.html?next=" + encodeURIComponent(getNext());
+}
+
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // ---------- Guest login ----------
@@ -183,8 +189,10 @@ if (registerForm) {
             });
 
             if (result.ok) {
-                showMessage(result.body.message + " Redirecting to login...", "success-box");
-                setTimeout(function () { window.location.href = "login.html"; }, 1500);
+                showMessage(result.body.message + " Redirecting...", "success-box");
+                setTimeout(function () {
+                    window.location.href = getNext() || "/" + result.body.redirect;
+                }, 800);
             } else {
                 showMessage(result.body.error || "Registration failed.", "error-box");
                 button.disabled = false;
