@@ -1,3 +1,7 @@
+-- TiDB Cloud version: run once on a NEW database (no DROP, so it never wipes data).
+-- If hotel_management already exists, DROP it first so the collation applies.
+CREATE DATABASE IF NOT EXISTS hotel_management CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;  -- case-insensitive text (TiDB default is case-sensitive)
+USE hotel_management;
 
 -- ---------- Tables ----------
 
@@ -70,8 +74,12 @@ CREATE TABLE payments (
     booking_id INT NOT NULL,
     amount DECIMAL(10,2) NOT NULL,
     payment_date DATETIME DEFAULT CURRENT_TIMESTAMP,
-    payment_method ENUM('Cash', 'UPI', 'Card') NOT NULL,
+    payment_method ENUM('Cash', 'UPI', 'Card', 'Razorpay') NOT NULL,
     payment_status ENUM('Pending', 'Paid', 'Refunded') DEFAULT 'Pending',
+    -- filled only for online (Razorpay) payments; UNIQUE stops the same payment being saved twice
+    razorpay_order_id VARCHAR(50) NULL UNIQUE,
+    razorpay_payment_id VARCHAR(50) NULL UNIQUE,
+    razorpay_signature VARCHAR(255) NULL,
     FOREIGN KEY (booking_id) REFERENCES bookings(booking_id)
 );
 
