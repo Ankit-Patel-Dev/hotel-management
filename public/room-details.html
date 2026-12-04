@@ -61,15 +61,22 @@
 
         <div class="field">
           <label>Check-in</label>
-          <input type="date" id="checkin" />
+          <div class="date-wrap">
+            <input type="date" id="checkin" />
+            <span class="date-ph">Select check-in date</span>
+          </div>
         </div>
         <div class="field">
           <label>Check-out</label>
-          <input type="date" id="checkout" />
+          <div class="date-wrap">
+            <input type="date" id="checkout" />
+            <span class="date-ph">Select check-out date</span>
+          </div>
         </div>
         <div class="field">
           <label>Guests</label>
-          <select id="guests"></select>
+          <select id="guests">
+            <option value="" selected disabled hidden>Choose guests</option>
         </div>
         <p class="avail-text" id="availText"></p>
         <div class="total-box" id="totalBox">
@@ -78,7 +85,7 @@
         </div>
 
         <button class="btn btn-gold book-btn" id="bookBtn">Book Now</button>
-        <p class="book-note">Login is required to confirm a booking.</p>
+        <p class="book-note" id="bookNote">Login is required to confirm a booking.</p>
       </aside>
     </main>
 

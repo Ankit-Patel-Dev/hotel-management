@@ -47,17 +47,24 @@
       <form class="booking-bar" action="rooms.html" method="get">
         <div class="field">
           <label>Check-in</label>
-          <input type="date" name="checkin" id="checkin" required />
+          <div class="date-wrap">
+            <input type="date" name="checkin" id="checkin" required />
+            <span class="date-ph">Select check-in date</span>
+          </div>
         </div>
         <div class="field">
           <label>Check-out</label>
-          <input type="date" name="checkout" id="checkout" required />
+          <div class="date-wrap">
+            <input type="date" name="checkout" id="checkout" required />
+            <span class="date-ph">Select check-out date</span>
+          </div>
         </div>
         <div class="field">
           <label>Guests</label>
           <select name="guests">
+            <option value="" selected disabled hidden>Choose guests</option>
             <option value="1">1 Guest</option>
-            <option value="2" selected>2 Guests</option>
+            <option value="2">2 Guests</option>
             <option value="3">3 Guests</option>
             <option value="4">4 Guests</option>
             <option value="5">5 Guests</option>
@@ -83,9 +90,9 @@
           attentive service and everything you need under one roof.
         </p>
         <div class="stats">
-          <div><strong id="statRooms">-</strong><span>Rooms</span></div>
-          <div><strong id="statTypes">-</strong><span>Room Types</span></div>
-          <div><strong id="statServices">-</strong><span>Services</span></div>
+          <div><a href="rooms.html"><strong id="statRooms">-</strong><span>Rooms available</span></div></a>
+          <div><a href="rooms.html"><strong id="statTypes">-</strong><span>Room Types</span></div></a>
+          <div><a href="services.html"><strong id="statServices">-</strong><span>Services</span></div></a>
         </div>
       </div>
       <div class="about-img"></div>

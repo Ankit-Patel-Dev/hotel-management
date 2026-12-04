@@ -87,6 +87,9 @@ function showRoom() {
     guestsSelect.value = params.get("guests");
   }
 
+  // the dates may have come from the previous page, so refresh the placeholders
+  if (window.refreshDatePlaceholders) refreshDatePlaceholders();
+
   updateTotal();
   checkAvailability();
 }
@@ -160,6 +163,31 @@ function onDatesChange() {
   checkAvailability();
 }
 
+// the note under Book Now depends on who is logged in
+const bookNote = document.getElementById("bookNote");
+
+async function updateBookNote() {
+  if (!bookNote) return;
+
+  try {
+    const response = await fetch("/api/auth/me");
+    const data = await response.json();
+
+    if (!data.loggedIn) {
+      bookNote.textContent = "Login is required to confirm a booking.";
+      bookNote.style.display = "";
+    } else if (data.user.role === "customer") {
+      // a guest is already logged in, no need to say login is required
+      bookNote.style.display = "none";
+    } else {
+      bookNote.textContent = "Please login with a guest account to book a room.";
+      bookNote.style.display = "";
+    }
+  } catch (err) {
+    // server unreachable: keep the default note
+  }
+}
+
 checkinInput.addEventListener("change", function () {
   checkoutInput.min = checkinInput.value;
   onDatesChange();
@@ -192,6 +220,10 @@ bookBtn.addEventListener("click", async function () {
   }
   if (new Date(checkoutInput.value) <= new Date(checkinInput.value)) {
     alert("Check-out must be after check-in.");
+    return;
+  }
+  if (!guestsSelect.value) {
+    alert("Please choose the number of guests.");
     return;
   }
 
@@ -277,3 +309,4 @@ async function loadRelated() {
 }
 
 loadRoom();
+updateBookNote();

@@ -283,6 +283,71 @@ h3,
   padding: 14px 24px;
 }
 
+/* date placeholder: browsers ignore the placeholder attribute on type=date,
+   so the wording sits in a span over the input until a date is chosen */
+.date-wrap {
+  position: relative;
+}
+
+.date-ph {
+  position: absolute;
+  left: 0;
+  top: 8px;
+  font-size: 14px;
+  color: #999;
+  pointer-events: none;
+}
+
+.date-wrap.has-value .date-ph {
+  display: none;
+}
+
+/* while empty, the browser's own mm/dd/yyyy — and the blue highlight it gets
+   when clicked — must not render. Chrome paints both inside the datetime-edit
+   widget, so it is hidden there outright; the transparent colour and
+   text-fill cover Firefox and any text still painted */
+.date-wrap:not(.has-value) input,
+.date-wrap:not(.has-value) input::placeholder {
+  color: transparent;
+}
+
+.date-wrap:not(.has-value) input::-webkit-datetime-edit,
+.date-wrap:not(.has-value) input::-webkit-datetime-edit-fields-wrapper {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  /* opacity, not visibility: Safari anchors its calendar popup to this box,
+     so removing the layout box makes the popup appear in the wrong place */
+  opacity: 0;
+}
+
+/* no blue selection box either */
+.date-wrap:not(.has-value) input::selection,
+.date-wrap:not(.has-value) input::-webkit-datetime-edit::selection {
+  background: transparent;
+}
+
+.date-wrap.has-value input {
+  color: var(--navy);
+}
+
+/* the native icon is tiny and only that spot opens the picker, so it is
+   hidden and replaced by our own; main.js opens the picker on any click */
+.date-wrap input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.date-wrap::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  top: 10px;
+  width: 16px;
+  height: 16px;
+  background: url("data:image/svg+xml;utf8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%23b08d4f'%20stroke-width='2'%20stroke-linecap='round'%3E%3Crect%20x='3'%20y='5'%20width='18'%20height='16'%20rx='2'/%3E%3Cpath%20d='M3%2010h18M8%203v4M16%203v4'/%3E%3C/svg%3E")
+    no-repeat center / contain;
+  pointer-events: none;
+}
+
 /* ---------- Common sections ---------- */
 .section {
   padding: 100px 60px;
@@ -339,7 +404,9 @@ h3,
   border-top: 1px solid #ddd;
   flex-wrap: wrap;
 }
-
+.stats a {
+  text-decoration: none;
+}
 .stats strong {
   display: block;
   font-size: 40px;
@@ -351,6 +418,11 @@ h3,
   font-size: 12px;
   letter-spacing: 2px;
   text-transform: uppercase;
+  color: var(--navy); /* Added default color */
+  transition: color 0.3s ease;
+}
+.stats a:hover span {
+  color: var(--gold-dark);
 }
 
 /* ---------- Rooms ---------- */
@@ -803,7 +875,7 @@ h3,
 
 /* the solid navbar always has the same height as the space the pages leave for it, so no gap shows */
 .navbar.solid {
-    height: var(--nav-h, 80px);
-    padding-top: 0;
-    padding-bottom: 0;
+  height: var(--nav-h, 80px);
+  padding-top: 0;
+  padding-bottom: 0;
 }
