@@ -135,6 +135,11 @@ async function checkAvailability() {
       checkoutInput.value;
     const response = await fetch(url);
     const data = await response.json();
+    if (!response.ok) {
+    availText.textContent = data.error || "Could not check availability.";
+    availText.classList.add("none");
+    return;
+}
 
     if (Number(data.available_rooms) > 0) {
       availText.textContent =
