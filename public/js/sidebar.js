@@ -27,6 +27,7 @@
         const links = [
             ["Dashboard", dashboard, all],
             ["Bookings", "/employee/bookings.html", all],
+            ["Guest Movement", "/employee/movement.html", all],
             ["Payments", "/employee/payments.html", all],
             ["Services", "/employee/services.html", all],
             ["Customers", "/admin/customers.html", all],
@@ -44,6 +45,11 @@
                 return '<a href="' + l[1] + '"' + active + ">" + l[0] + "</a>";
             })
             .join("");
+
+        // In / Out switch for every staff role (own file, see access-toggle.js)
+        const accessScript = document.createElement("script");
+        accessScript.src = "/js/access-toggle.js";
+        document.body.appendChild(accessScript);
     } catch (err) {
         // the page still works without the sidebar links
     }

@@ -54,7 +54,7 @@ app.use("/api/services", require("./routes/serviceRoutes"));
 app.use("/api/customers", require("./routes/customerRoutes"));
 app.use("/api/employees", require("./routes/employeeRoutes"));
 app.use("/api/reports", require("./routes/reportRoutes"));
-
+app.use("/api/access", require("./routes/accessRoutes"));
 // quick check that the database is connected
 app.get("/api/test", async (req, res) => {
     try {
