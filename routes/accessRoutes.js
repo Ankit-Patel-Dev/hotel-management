@@ -241,7 +241,7 @@ router.post("/employee", employeeControl, async (req, res) => {
 
         // lock the employee row, so two quick clicks cannot both read the same state
         const [found] = await conn.query(
-            "SELECT status FROM employees WHERE employee_id = ? FOR UPDATE",
+            "SELECT status, designation FROM employees WHERE employee_id = ? FOR UPDATE",
             [employeeId]
         );
 
@@ -253,6 +253,12 @@ router.post("/employee", employeeControl, async (req, res) => {
         if (found[0].status !== "Active") {
             await conn.rollback();
             return res.status(400).json({ error: "This employee is terminated." });
+        }
+
+        // same rule as the Employees tab: only an admin handles a Manager
+        if (found[0].designation === "Manager" && req.session.user.role !== "admin") {
+            await conn.rollback();
+            return res.status(403).json({ error: "Only an admin can mark a Manager." });
         }
 
         const [last] = await conn.query(
@@ -306,7 +312,8 @@ function toDateTime(value, isEnd) {
     return null;
 }
 
-// GET /api/access/report?q=&type=all|guest|staff&from=&to=
+// GET /api/access/report?q=&type=all|guest|staff&from=&to=&limit=&offset=
+// returns { rows, total, limit, offset } so the page can show 1-50, 51-100, ...
 router.get("/report", reportRoles, async (req, res) => {
     const where = [];
     const values = [];
@@ -331,7 +338,28 @@ router.get("/report", reportRoles, async (req, res) => {
         values.push(like, like, like, like);
     }
 
+    // "all" means the Select all button wants every filtered row
+    const rawLimit = String(req.query.limit || "50");
+    const limit = rawLimit === "all"
+        ? 5000
+        : Math.min(Math.max(parseInt(rawLimit, 10) || 50, 1), 5000);
+    const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
+
+    const joins = `
+            FROM access_log a
+            LEFT JOIN customers c ON a.customer_id = c.customer_id
+            LEFT JOIN employees e ON a.employee_id = e.employee_id
+            LEFT JOIN admins ad ON a.admin_id = ad.admin_id
+            LEFT JOIN bookings b ON a.booking_id = b.booking_id
+            LEFT JOIN rooms r ON b.room_id = r.room_id`;
+    const whereSql = where.length ? "WHERE " + where.join(" AND ") : "";
+
     try {
+        const [countRows] = await db.query(
+            `SELECT COUNT(*) AS total ${joins} ${whereSql}`,
+            values
+        );
+
         const [rows] = await db.query(`
             SELECT a.log_id, a.direction, a.booking_id, a.recorded_by,
                    DATE_FORMAT(a.logged_at, '%d %b %Y') AS date_text,
@@ -343,18 +371,18 @@ router.get("/report", reportRoles, async (req, res) => {
                    e.designation, r.room_number,
                    DATE_FORMAT(b.check_in, '%d %b %Y') AS check_in,
                    DATE_FORMAT(b.check_out, '%d %b %Y') AS check_out
-            FROM access_log a
-            LEFT JOIN customers c ON a.customer_id = c.customer_id
-            LEFT JOIN employees e ON a.employee_id = e.employee_id
-            LEFT JOIN admins ad ON a.admin_id = ad.admin_id
-            LEFT JOIN bookings b ON a.booking_id = b.booking_id
-            LEFT JOIN rooms r ON b.room_id = r.room_id
-            ${where.length ? "WHERE " + where.join(" AND ") : ""}
+            ${joins}
+            ${whereSql}
             ORDER BY a.logged_at DESC, a.log_id DESC
-            LIMIT 1000
-        `, values);
+            LIMIT ? OFFSET ?
+        `, values.concat([limit, offset]));
 
-        res.json(rows);
+        res.json({
+            rows: rows,
+            total: countRows[0].total,
+            limit: limit,
+            offset: offset
+        });
     } catch (err) {
         console.error("Could not load access report:", err);
         res.status(500).json({ error: "Could not load the movement report." });
