@@ -20,27 +20,31 @@ function checkDates(checkin, checkout) {
 }
 
 // room types with the number of rooms still free
+// room types with the number of rooms still free
 async function getRoomTypes(checkin, checkout, typeId) {
+    const values = [];
+
+    // rooms that can be sold (not in maintenance)
+    let roomFilter = "status <> 'Maintenance'";
+
+    // with dates: also skip rooms that have an overlapping booking
+    // (this subquery is inside a derived table, which TiDB allows)
+    if (checkin && checkout) {
+        roomFilter += ` AND room_id NOT IN (
+            SELECT room_id FROM bookings
+            WHERE booking_status IN ('Pending', 'Confirmed')
+            AND check_in < ? AND check_out > ?
+        )`;
+        values.push(checkout, checkin);
+    }
+
     let sql = `
         SELECT rt.room_type_id, rt.type_name, rt.price_per_night,
                rt.capacity, rt.description,
                COUNT(r.room_id) AS available_rooms
         FROM room_types rt
-        LEFT JOIN rooms r
-            ON r.room_type_id = rt.room_type_id
-            AND r.status <> 'Maintenance'`;
-    const values = [];
-
-    // with dates: skip rooms that have an overlapping booking
-    if (checkin && checkout) {
-        sql += `
-            AND r.room_id NOT IN (
-                SELECT room_id FROM bookings
-                WHERE booking_status IN ('Pending', 'Confirmed')
-                AND check_in < ? AND check_out > ?
-            )`;
-        values.push(checkout, checkin);
-    }
+        LEFT JOIN (SELECT * FROM rooms WHERE ${roomFilter}) r
+            ON r.room_type_id = rt.room_type_id`;
 
     if (typeId) {
         sql += " WHERE rt.room_type_id = ?";
