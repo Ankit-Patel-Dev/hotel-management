@@ -79,100 +79,57 @@ async function getBill(conn, bookingId) {
 // POST /api/payments/razorpay/order
 // ==================================================
 
-router.post(
-    "/razorpay/order",
-    requireRole("customer"),
-    async (req, res) => {
-        const bookingId = Number.parseInt(req.body.booking_id, 10);
+router.post("/razorpay/order", requireRole("customer"), async (req, res) => {
+    const bookingId = Number.parseInt(req.body.booking_id, 10);
 
-        if (!Number.isSafeInteger(bookingId) || bookingId <= 0) {
-            return res.status(400).json({
-                error: "Choose a valid booking."
-            });
-        }
-
-        let conn;
-
-        try {
-            conn = await db.getConnection();
-            await conn.beginTransaction();
-
-            const [bookings] = await conn.query(
-                `SELECT booking_id, booking_status
-                 FROM bookings
-                 WHERE booking_id = ? AND customer_id = ?
-                 FOR UPDATE`,
-                [bookingId, req.session.user.id]
-            );
-
-            if (bookings.length === 0) {
-                await conn.rollback();
-                return res.status(404).json({
-                    error: "Booking not found."
-                });
-            }
-
-            if (
-                !["Confirmed", "Completed"].includes(
-                    bookings[0].booking_status
-                )
-            ) {
-                await conn.rollback();
-                return res.status(400).json({
-                    error: "Only confirmed or completed bookings can be paid."
-                });
-            }
-
-            const bill = await getBill(conn, bookingId);
-
-            if (!bill || !Number.isFinite(bill.balance) || bill.balance <= 0) {
-                await conn.rollback();
-                return res.status(400).json({
-                    error: "No outstanding balance remains."
-                });
-            }
-
-            const amountPaise = Math.round(bill.balance * 100);
-
-            if (!Number.isSafeInteger(amountPaise) || amountPaise <= 0) {
-                await conn.rollback();
-                return res.status(400).json({
-                    error: "Invalid payment amount."
-                });
-            }
-
-            const order = await razorpay.orders.create({
-                amount: amountPaise,
-                currency: "INR",
-                receipt: `booking_${bookingId}_${Date.now()}`
-            });
-
-            await conn.commit();
-
-            return res.status(201).json({
-                order_id: order.id,
-                amount: order.amount,
-                currency: order.currency,
-                key_id: process.env.RAZORPAY_KEY_ID,
-                booking_id: bookingId
-            });
-        } catch (err) {
-            if (conn) {
-                try {
-                    await conn.rollback();
-                } catch (_) {}
-            }
-
-            console.error("Razorpay order creation failed:", err);
-
-            return res.status(500).json({
-                error: "Could not create the online payment order."
-            });
-        } finally {
-            if (conn) conn.release();
-        }
+    if (!Number.isSafeInteger(bookingId) || bookingId <= 0) {
+        return res.status(400).json({ error: "Choose a valid booking." });
     }
-);
+
+    try {
+        // 1. read only: no transaction and no lock here,
+        //    because we must not hold the database while calling Razorpay
+        const [bookings] = await db.query(
+            "SELECT booking_status FROM bookings WHERE booking_id = ? AND customer_id = ?",
+            [bookingId, req.session.user.id]
+        );
+
+        if (bookings.length === 0) {
+            return res.status(404).json({ error: "Booking not found." });
+        }
+
+        if (!["Confirmed", "Completed"].includes(bookings[0].booking_status)) {
+            return res.status(400).json({ error: "Only confirmed or completed bookings can be paid." });
+        }
+
+        const bill = await getBill(db, bookingId);
+
+        if (!bill || !Number.isFinite(bill.balance) || bill.balance <= 0) {
+            return res.status(400).json({ error: "No outstanding balance remains." });
+        }
+
+        // Razorpay wants the amount in paise
+        const amountPaise = Math.round(bill.balance * 100);
+
+        // 2. only now call Razorpay (the final balance check is done again in verify)
+        const order = await razorpay.orders.create({
+            amount: amountPaise,
+            currency: "INR",
+            receipt: `booking_${bookingId}_${Date.now()}`
+        });
+
+        return res.status(201).json({
+            order_id: order.id,
+            amount: order.amount,
+            currency: order.currency,
+            key_id: process.env.RAZORPAY_KEY_ID,
+            booking_id: bookingId
+        });
+    } catch (err) {
+        console.error("Razorpay order creation failed:", err);
+        return res.status(500).json({ error: "Could not create the online payment order." });
+    }
+});
 
 // ==================================================
 // STAFF: VIEW BILLS
@@ -400,181 +357,116 @@ router.post("/", staffOnly, async (req, res) => {
 // POST /api/payments/razorpay/verify
 // ==================================================
 
-router.post(
-    "/razorpay/verify",
-    requireRole("customer"),
-    async (req, res) => {
-        const bookingId = Number.parseInt(req.body.booking_id, 10);
-        const orderId = String(req.body.razorpay_order_id || "");
-        const paymentId = String(req.body.razorpay_payment_id || "");
-        const signature = String(req.body.razorpay_signature || "");
+router.post("/razorpay/verify", requireRole("customer"), async (req, res) => {
+    const bookingId = Number.parseInt(req.body.booking_id, 10);
+    const orderId = String(req.body.razorpay_order_id || "");
+    const paymentId = String(req.body.razorpay_payment_id || "");
+    const signature = String(req.body.razorpay_signature || "");
 
-        if (
-            !Number.isSafeInteger(bookingId) ||
-            bookingId <= 0 ||
-            !orderId ||
-            !paymentId ||
-            !signature
-        ) {
-            return res.status(400).json({
-                error: "Required payment verification details are missing."
-            });
-        }
-
-        const expectedSignature = crypto
-            .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
-            .update(orderId + "|" + paymentId)
-            .digest("hex");
-
-        const received = Buffer.from(signature, "hex");
-        const expected = Buffer.from(expectedSignature, "hex");
-
-        if (
-            received.length !== expected.length ||
-            !crypto.timingSafeEqual(received, expected)
-        ) {
-            return res.status(400).json({
-                error: "Payment signature verification failed."
-            });
-        }
-
-        let conn;
-
-        try {
-            conn = await db.getConnection();
-            await conn.beginTransaction();
-
-            const [bookings] = await conn.query(
-                `SELECT booking_id, booking_status
-                 FROM bookings
-                 WHERE booking_id = ? AND customer_id = ?
-                 FOR UPDATE`,
-                [bookingId, req.session.user.id]
-            );
-
-            if (bookings.length === 0) {
-                await conn.rollback();
-                return res.status(404).json({
-                    error: "Booking not found."
-                });
-            }
-
-            if (
-                !["Confirmed", "Completed"].includes(
-                    bookings[0].booking_status
-                )
-            ) {
-                await conn.rollback();
-                return res.status(400).json({
-                    error: "This booking cannot accept payment."
-                });
-            }
-
-            const [existing] = await conn.query(
-                `SELECT payment_id
-                 FROM payments
-                 WHERE razorpay_order_id = ?
-                    OR razorpay_payment_id = ?
-                 FOR UPDATE`,
-                [orderId, paymentId]
-            );
-
-            if (existing.length > 0) {
-                await conn.rollback();
-                return res.status(409).json({
-                    error: "This payment reference has already been processed."
-                });
-            }
-
-            const order = await razorpay.orders.fetch(orderId);
-
-            if (
-                order.id !== orderId ||
-                order.currency !== "INR" ||
-                order.status !== "paid"
-            ) {
-                await conn.rollback();
-                return res.status(400).json({
-                    error: "Razorpay order is not confirmed as paid."
-                });
-            }
-
-            const payment = await razorpay.payments.fetch(paymentId);
-
-            if (
-                payment.id !== paymentId ||
-                payment.order_id !== orderId ||
-                payment.status !== "captured" ||
-                payment.currency !== "INR" ||
-                payment.amount !== order.amount
-            ) {
-                await conn.rollback();
-                return res.status(400).json({
-                    error: "Razorpay payment details could not be verified."
-                });
-            }
-
-            const bill = await getBill(conn, bookingId);
-
-            if (!bill || bill.balance <= 0) {
-                await conn.rollback();
-                return res.status(400).json({
-                    error: "No outstanding balance remains."
-                });
-            }
-
-            const expectedAmountPaise = Math.round(bill.balance * 100);
-
-            if (order.amount !== expectedAmountPaise) {
-                await conn.rollback();
-                return res.status(409).json({
-                    error: "The outstanding balance changed. Please refresh your bill."
-                });
-            }
-
-            await conn.query(
-                `INSERT INTO payments
-                    (
-                        booking_id,
-                        amount,
-                        payment_method,
-                        payment_status,
-                        razorpay_order_id,
-                        razorpay_payment_id,
-                        razorpay_signature
-                    )
-                 VALUES (?, ?, 'Razorpay', 'Paid', ?, ?, ?)`,
-                [
-                    bookingId,
-                    payment.amount / 100,
-                    orderId,
-                    paymentId,
-                    signature
-                ]
-            );
-
-            await conn.commit();
-
-            return res.json({
-                message: "Payment verified and recorded successfully."
-            });
-        } catch (err) {
-            if (conn) {
-                try {
-                    await conn.rollback();
-                } catch (_) {}
-            }
-
-            console.error("Razorpay verification failed:", err);
-
-            return res.status(500).json({
-                error: "Could not verify and record the payment."
-            });
-        } finally {
-            if (conn) conn.release();
-        }
+    if (!Number.isSafeInteger(bookingId) || bookingId <= 0 || !orderId || !paymentId || !signature) {
+        return res.status(400).json({ error: "Required payment verification details are missing." });
     }
-);
+
+    // 1. check the signature with our secret key (proves Razorpay sent it)
+    const expectedSignature = crypto
+        .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+        .update(orderId + "|" + paymentId)
+        .digest("hex");
+
+    const received = Buffer.from(signature, "hex");
+    const expected = Buffer.from(expectedSignature, "hex");
+
+    if (received.length !== expected.length || !crypto.timingSafeEqual(received, expected)) {
+        return res.status(400).json({ error: "Payment signature verification failed." });
+    }
+
+    let conn;
+
+    try {
+        // 2. ask Razorpay BEFORE opening the transaction,
+        //    so no database lock is held during these outside calls
+        const order = await razorpay.orders.fetch(orderId);
+
+        if (order.id !== orderId || order.currency !== "INR" || order.status !== "paid") {
+            return res.status(400).json({ error: "Razorpay order is not confirmed as paid." });
+        }
+
+        const payment = await razorpay.payments.fetch(paymentId);
+
+        if (
+            payment.id !== paymentId ||
+            payment.order_id !== orderId ||
+            payment.status !== "captured" ||
+            payment.currency !== "INR" ||
+            payment.amount !== order.amount
+        ) {
+            return res.status(400).json({ error: "Razorpay payment details could not be verified." });
+        }
+
+        // 3. now a short transaction: lock the booking, check, save
+        conn = await db.getConnection();
+        await conn.beginTransaction();
+
+        const [bookings] = await conn.query(
+            "SELECT booking_status FROM bookings WHERE booking_id = ? AND customer_id = ? FOR UPDATE",
+            [bookingId, req.session.user.id]
+        );
+
+        if (bookings.length === 0) {
+            await conn.rollback();
+            return res.status(404).json({ error: "Booking not found." });
+        }
+
+        if (!["Confirmed", "Completed"].includes(bookings[0].booking_status)) {
+            await conn.rollback();
+            return res.status(400).json({ error: "This booking cannot accept payment." });
+        }
+
+        // same payment must not be saved twice
+        const [existing] = await conn.query(
+            "SELECT payment_id FROM payments WHERE razorpay_order_id = ? OR razorpay_payment_id = ?",
+            [orderId, paymentId]
+        );
+
+        if (existing.length > 0) {
+            await conn.rollback();
+            return res.status(409).json({ error: "This payment reference has already been processed." });
+        }
+
+        const bill = await getBill(conn, bookingId);
+
+        if (!bill || bill.balance <= 0) {
+            await conn.rollback();
+            return res.status(400).json({ error: "No outstanding balance remains." });
+        }
+
+        if (order.amount !== Math.round(bill.balance * 100)) {
+            await conn.rollback();
+            return res.status(409).json({ error: "The outstanding balance changed. Please refresh your bill." });
+        }
+
+        await conn.query(
+            `INSERT INTO payments
+                (booking_id, amount, payment_method, payment_status,
+                 razorpay_order_id, razorpay_payment_id, razorpay_signature)
+             VALUES (?, ?, 'Razorpay', 'Paid', ?, ?, ?)`,
+            [bookingId, payment.amount / 100, orderId, paymentId, signature]
+        );
+
+        await conn.commit();
+
+        return res.json({ message: "Payment verified and recorded successfully." });
+    } catch (err) {
+        if (conn) {
+            try { await conn.rollback(); } catch (_) {}
+        }
+
+        console.error("Razorpay verification failed:", err);
+        return res.status(500).json({ error: "Could not verify and record the payment." });
+    } finally {
+        if (conn) conn.release();
+    }
+});
 
 // ==================================================
 // STAFF: MARK PAYMENT AS REFUNDED
