@@ -9,6 +9,9 @@ if (params.get("checkin")) checkinInput.value = params.get("checkin");
 if (params.get("checkout")) checkoutInput.value = params.get("checkout");
 if (params.get("guests")) guestsInput.value = params.get("guests");
 
+// the dates may have come from the search bar, so refresh the placeholders
+if (window.refreshDatePlaceholders) refreshDatePlaceholders();
+
 const checkinDate = checkinInput.value;
 const checkoutDate = checkoutInput.value;
 const guests = parseInt(guestsInput.value) || 1;

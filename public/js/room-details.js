@@ -87,6 +87,9 @@ function showRoom() {
     guestsSelect.value = params.get("guests");
   }
 
+  // the dates may have come from the previous page, so refresh the placeholders
+  if (window.refreshDatePlaceholders) refreshDatePlaceholders();
+
   updateTotal();
   checkAvailability();
 }
@@ -217,6 +220,10 @@ bookBtn.addEventListener("click", async function () {
   }
   if (new Date(checkoutInput.value) <= new Date(checkinInput.value)) {
     alert("Check-out must be after check-in.");
+    return;
+  }
+  if (!guestsSelect.value) {
+    alert("Please choose the number of guests.");
     return;
   }
 
