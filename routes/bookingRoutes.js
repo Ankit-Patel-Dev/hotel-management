@@ -171,8 +171,16 @@ router.get("/", staffOnly, async (req, res) => {
                    c.name AS customer_name, c.phone,
                    r.room_number, r.status AS room_status, rt.type_name,
                    DATEDIFF(b.check_out, b.check_in) * rt.price_per_night AS total,
-                   (b.booking_status = 'Confirmed' AND r.status = 'Occupied'
-                    AND b.check_in <= CURDATE()) AS checked_in
+                   -- "in house" needs the recorded stamp as well as the room
+                   -- status, so a room occupied by another booking cannot mark
+                   -- this one as checked in, and it matches the report
+                   (b.booking_status = 'Confirmed' AND b.checked_in_at IS NOT NULL
+                    AND r.status = 'Occupied' AND b.check_in <= CURDATE()) AS checked_in,
+                   (b.booking_status = 'Confirmed' AND b.checked_in_at IS NOT NULL
+                    AND r.status = 'Occupied' AND b.check_in <= CURDATE()
+                    AND b.check_out > CURDATE()) AS early_checkout,
+                   DATE_FORMAT(b.checked_in_at, '%d %b %Y, %h:%i %p') AS checked_in_at_text,
+                   DATE_FORMAT(b.checked_out_at, '%d %b %Y, %h:%i %p') AS checked_out_at_text
             FROM bookings b
             JOIN customers c ON b.customer_id = c.customer_id
             JOIN rooms r ON b.room_id = r.room_id
@@ -209,7 +217,9 @@ function staffAction(rule) {
                 return res.status(404).json({ error: "Booking not found." });
             }
 
-            const result = await rule(conn, found[0]);
+            // the third argument is the staff member's name, so check-in / check-out
+            // can record who did it (the session holds { id, name, role })
+            const result = await rule(conn, found[0], String(req.session.user.name || "").trim());
 
             if (result.error) {
                 await conn.rollback();
@@ -238,22 +248,31 @@ router.put("/:id/confirm", staffOnly, staffAction(async function (conn, b) {
 }));
 
 // PUT /api/bookings/:id/checkin
-router.put("/:id/checkin", staffOnly, staffAction(async function (conn, b) {
+// Also stamps the moment it happened and who did it: the report reads those
+// two columns instead of the planned booking dates.
+router.put("/:id/checkin", staffOnly, staffAction(async function (conn, b, staffName) {
     if (b.booking_status !== "Confirmed") return { error: "Confirm the booking first." };
     if (!b.started) return { error: "Check-in date has not arrived yet." };
     if (!b.not_expired) return { error: "This booking has already ended." };
     if (b.room_status !== "Available") return { error: "Room is not ready (it is " + b.room_status + ")." };
 
     await conn.query("UPDATE rooms SET status = 'Occupied' WHERE room_id = ?", [b.room_id]);
+    await conn.query(
+        "UPDATE bookings SET checked_in_at = NOW(), checked_in_by = ? WHERE booking_id = ?",
+        [staffName || null, b.booking_id]
+    );
     return { message: "Guest checked in. Room is now Occupied." };
 }));
 
 // PUT /api/bookings/:id/checkout
-router.put("/:id/checkout", staffOnly, staffAction(async function (conn, b) {
+router.put("/:id/checkout", staffOnly, staffAction(async function (conn, b, staffName) {
     if (b.booking_status !== "Confirmed" || b.room_status !== "Occupied" || !b.started) {
         return { error: "This guest is not checked in." };
     }
-    await conn.query("UPDATE bookings SET booking_status = 'Completed' WHERE booking_id = ?", [b.booking_id]);
+    await conn.query(
+        "UPDATE bookings SET booking_status = 'Completed', checked_out_at = NOW(), checked_out_by = ? WHERE booking_id = ?",
+        [staffName || null, b.booking_id]
+    );
     await conn.query("UPDATE rooms SET status = 'Available' WHERE room_id = ?", [b.room_id]);
     return { message: "Guest checked out. Booking completed and room is Available." };
 }));

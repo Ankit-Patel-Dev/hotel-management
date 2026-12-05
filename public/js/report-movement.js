@@ -1,5 +1,5 @@
-// Guest and Staff Movement card on the Reports page.
-// One table row per In or Out, paged 50 at a time, with its own
+// Check-in and Check-out Movement card on the Reports page.
+// One table row per check-in (IN) or check-out (OUT), paged 50 at a time, with its own
 // Select / Select all / Deselect all and Print selected buttons
 // (independent of the top Select bar, which lives in print-select.js).
 const moveList = document.getElementById("moveList");
@@ -24,13 +24,15 @@ let total = 0;
 let rows = []; // rows currently on screen
 let allLoaded = false; // true once Select all pulled every filtered row
 let phase = "idle"; // idle | shown | all
-const selected = new Set(); // log_id values, kept across pages
+const selected = new Set(); // event_id values, kept across pages
 
 // ---------- defaults: same one year as the top filter, but never synced ----------
 function pad2(n) {
   return String(n).padStart(2, "0");
 }
 
+// the movement card has its own date AND time window: same one year as the
+// top range bar (from 00:00 to 23:59), never synced with it
 function defaultMoveRange() {
   const now = new Date();
   const from = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
@@ -69,7 +71,7 @@ async function fetchRows(limit, offset) {
   params.set("limit", limit);
   params.set("offset", offset);
 
-  const response = await fetch("/api/access/report?" + params.toString());
+  const response = await fetch("/api/movement/report?" + params.toString());
   if (!response.ok) throw new Error("status " + response.status);
   return response.json();
 }
@@ -122,44 +124,37 @@ async function loadAll() {
 const HEAD =
   "<thead><tr>" +
   '<th class="row-pick"><span class="visually-hidden">Print</span></th>' +
-  "<th>Date</th><th>Time</th><th>In / Out</th><th>Type</th><th>Name</th>" +
-  "<th>Room</th><th>Booking</th><th>Stay (check-in &rarr; check-out)</th>" +
-  "<th>Recorded by</th><th>Entry #</th>" +
+  "<th>Date</th><th>Time</th><th>In / Out</th><th>Checked by</th><th>Guest</th>" +
+  "<th>Room</th><th>Booking</th><th>Actual stay (in &rarr; out)</th><th>Booked stay (in &rarr; out)</th>" +
+  "<th>Booked on</th><th>Status</th>" +
   "</tr></thead>";
 
 function moveRow(m) {
   const inside = m.direction === "In";
-  const guest = m.person_type === "Guest";
-  const ticked = selected.has(m.log_id);
-
-  let who = escapeHtml(m.person_type);
-  if (m.designation) who += "<br><small>" + escapeHtml(m.designation) + "</small>";
+  const ticked = selected.has(m.event_id);
 
   return (
     "<tr" +
     (ticked ? ' class="selected"' : "") +
     ">" +
     '<td class="row-pick"><input type="checkbox" class="row-box" data-id="' +
-    Number(m.log_id) +
+    Number(m.event_id) +
     '"' +
     (ticked ? " checked" : "") +
     ' aria-label="Print this movement" /></td>' +
     "<td>" + escapeHtml(m.date_text) + "</td>" +
-    "<td>" + escapeHtml(m.time_text) + "</td>" +
+    "<td>" + escapeHtml(m.time_text || "-") + "</td>" +
     '<td><span class="badge badge-' + (inside ? "in" : "out") + '">' +
     (inside ? "IN" : "OUT") +
     "</span></td>" +
-    "<td>" + who + "</td>" +
-    "<td>" + escapeHtml(m.person_name || "Unknown") + "</td>" +
-    "<td>" + (guest ? escapeHtml(m.room_number || "-") : "&ndash;") + "</td>" +
-    "<td>" + (guest && m.booking_id ? "#" + Number(m.booking_id) : "&ndash;") + "</td>" +
-    "<td>" +
-    (guest
-      ? escapeHtml(m.check_in || "-") + " &rarr; " + escapeHtml(m.check_out || "-")
-      : "&ndash;") +
-    "</td>" +
-    "<td>" + escapeHtml(m.recorded_by) + "</td>" +
-    "<td>" + Number(m.log_id) + "</td>" +
+    "<td>" + escapeHtml(m.acted_by || "—") + "</td>" +
+    "<td>" + escapeHtml(m.customer_name || "Unknown") + "</td>" +
+    "<td>" + escapeHtml(m.room_number || "-") + "</td>" +
+    "<td>#" + Number(m.booking_id) + "</td>" +
+    "<td>" + escapeHtml(m.actual_in || "-") + " &rarr; " + escapeHtml(m.actual_out || "still in house") + "</td>" +
+    "<td>" + escapeHtml(m.check_in || "-") + " &rarr; " + escapeHtml(m.check_out || "-") + "</td>" +
+    "<td>" + escapeHtml(m.booked_on || "-") + "</td>" +
+    "<td>" + escapeHtml(m.booking_status || "-") + "</td>" +
     "</tr>"
   );
 }
@@ -198,7 +193,7 @@ function render() {
     moveList.innerHTML =
       '<table class="move-table">' +
       HEAD +
-      '<tbody><tr><td colspan="11" class="empty">No movements match these filters.</td></tr></tbody></table>';
+      '<tbody><tr><td colspan="12" class="empty">No movements match these filters.</td></tr></tbody></table>';
   } else {
     moveList.innerHTML =
       '<table class="move-table">' +
@@ -225,8 +220,8 @@ function render() {
 // ---------- selection: Select -> Select all -> Deselect all -> Select ----------
 function tickAll(on) {
   rows.forEach(function (m) {
-    if (on) selected.add(m.log_id);
-    else selected.delete(m.log_id);
+    if (on) selected.add(m.event_id);
+    else selected.delete(m.event_id);
   });
 }
 
@@ -235,7 +230,7 @@ function syncPhase() {
   // page must not make this page look fully selected
   let ticked = 0;
   rows.forEach(function (m) {
-    if (selected.has(m.log_id)) ticked++;
+    if (selected.has(m.event_id)) ticked++;
   });
 
   if (phase === "shown" && rows.length > 0 && ticked === rows.length) {
@@ -324,17 +319,29 @@ movePrintBtn.addEventListener("click", async function () {
 });
 
 // ---------- filters (each change starts this group over) ----------
+// "2026-12-05T00:00" -> "05 Dec 2026, 12:00 AM" (used in the print stamp)
+function prettyStamp(value) {
+  if (!value) return "";
+  const d = new Date(value);
+  if (isNaN(d.getTime())) return value.replace("T", " ");
+  return (
+    d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) +
+    ", " +
+    d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true })
+  );
+}
+
 function filterWords() {
   const parts = [];
-  if (moveType.value === "guest") parts.push("guests only");
-  if (moveType.value === "staff") parts.push("staff only");
+  if (moveType.value === "in") parts.push("check-ins only");
+  if (moveType.value === "out") parts.push("check-outs only");
   if (moveSearch.value.trim())
     parts.push('search "' + moveSearch.value.trim() + '"');
-  if (moveFrom.value) parts.push("from " + moveFrom.value.replace("T", " "));
-  if (moveTo.value) parts.push("to " + moveTo.value.replace("T", " "));
+  if (moveFrom.value) parts.push("from " + prettyStamp(moveFrom.value));
+  if (moveTo.value) parts.push("to " + prettyStamp(moveTo.value));
   return parts.length
-    ? "Movement filters: " + parts.join(", ")
-    : "Movement filters: none";
+    ? "Check-in/out filters: " + parts.join(", ")
+    : "Check-in/out filters: none";
 }
 window.reportFilterNote = filterWords;
 
