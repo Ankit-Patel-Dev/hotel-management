@@ -124,10 +124,10 @@
         </div>
       </div>
 
-      <!-- every time a guest or staff member goes in or out -->
+      <!-- every check-in and check-out, taken from the bookings -->
       <div class="panel" id="movePanel">
         <div class="panel-head">
-          <h2>Guest and Staff Movement</h2>
+          <h2>Check-in and Check-out Movement</h2>
           <!-- this section has its own select and print buttons -->
           <div class="move-tools no-print">
             <button class="btn btn-outline-dark btn-sm" id="moveSelectBtn" type="button">Select</button>
@@ -137,19 +137,19 @@
             <button class="btn btn-outline-dark btn-sm" id="moveNext" type="button" aria-label="Next page">&rsaquo;</button>
           </div>
         </div>
-        <p class="report-note">Every time a guest or a staff member goes in or out of the hotel, newest first.</p>
+        <p class="report-note">Every guest check-in (IN) and check-out (OUT) actually recorded by staff, with the moment it happened and who did it, newest first.</p>
 
         <div class="move-filters no-print">
           <div class="field">
             <label for="moveSearch">Search</label>
-            <input type="text" id="moveSearch" placeholder="Name, room, booking or recorded by" />
+            <input type="text" id="moveSearch" placeholder="Guest, room, booking or staff name" />
           </div>
           <div class="field">
-            <label for="moveType">Who</label>
+            <label for="moveType">Show</label>
             <select id="moveType">
-              <option value="all">Guests and staff</option>
-              <option value="guest">Guests only</option>
-              <option value="staff">Staff only</option>
+              <option value="all">Check-ins and check-outs</option>
+              <option value="in">Check-ins only (IN)</option>
+              <option value="out">Check-outs only (OUT)</option>
             </select>
           </div>
           <div class="field">

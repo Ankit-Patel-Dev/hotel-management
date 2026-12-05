@@ -4,7 +4,8 @@ const limit = rows ? Number(rows.dataset.limit || 0) : 0;
 let allBookings = [];
 let currentFilter = "all";
 
-// the status shown to staff (checked-in is worked out from the room status)
+// the status shown to staff (checked-in comes from the recorded check-in
+// stamp on the booking, worked out by the server)
 function stateOf(b) {
     return Number(b.checked_in) ? "Checked-in" : b.booking_status;
 }
@@ -28,6 +29,16 @@ function actionButtons(b) {
     return "-";
 }
 
+// the moment staff checked the guest in / out, as recorded on the booking
+// (backfilled bookings have no staff name, but they do have a date)
+function stampNote(b) {
+    const bits = [];
+    if (b.checked_in_at_text) bits.push("Checked in " + b.checked_in_at_text);
+    if (b.checked_out_at_text) bits.push("Checked out " + b.checked_out_at_text);
+    if (bits.length === 0) return "";
+    return "<br><small>" + bits.map(escapeHtml).join("<br>") + "</small>";
+}
+
 function bookingRow(b) {
     const state = stateOf(b);
     return (
@@ -37,7 +48,7 @@ function bookingRow(b) {
             "<td>" + escapeHtml(b.type_name) + "<br><small>Room " + escapeHtml(b.room_number) + "</small></td>" +
             "<td>" + b.check_in + " &rarr; " + b.check_out + "<br><small>" + b.nights + (b.nights === 1 ? " night" : " nights") + "</small></td>" +
             "<td>" + rupees(b.total) + "</td>" +
-            '<td><span class="badge badge-' + state.toLowerCase() + '">' + state + "</span></td>" +
+            '<td><span class="badge badge-' + state.toLowerCase() + '">' + state + "</span>" + stampNote(b) + "</td>" +
             "<td>" + actionButtons(b) + "</td>" +
         "</tr>"
     );

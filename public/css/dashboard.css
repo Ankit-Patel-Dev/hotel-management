@@ -568,49 +568,7 @@ td small {
     font-size: 34px;
   }
 }
-/* ===== In / Out switch (staff sidebar) ===== */
-.access-toggle {
-  margin: 0 0 18px;
-  padding: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.at-state {
-  font-size: 13px;
-  font-weight: 600;
-  color: white;
-}
-.at-since {
-  margin: 2px 0 10px;
-  font-size: 11px;
-  color: #999;
-}
-
-.at-btn {
-  width: 100%;
-  padding: 8px;
-  border: 0;
-  border-radius: 20px;
-  background: #6b6b6b;
-  font-family: "Montserrat", sans-serif;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: white;
-  cursor: pointer;
-}
-
-.at-btn.on {
-  background: #2e7d32;
-}
-.at-btn:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
+/* ===== In / Out colours (check-in green, check-out red) ===== */
 .badge-in {
   background: #eaf6ee;
   color: #1f6b41;
@@ -620,18 +578,7 @@ td small {
   color: #b3261e;
 }
 
-@media (max-width: 900px) {
-  .sidebar .access-toggle {
-    display: none;
-    width: 100%;
-    margin: 15px 0 0;
-  }
-  .sidebar.open .access-toggle {
-    display: block;
-  }
-}
-
-/* ===== Reports: pick cards, movement cards, print only the picked ===== */
+/* ===== Reports: pick cards, movement table, print only the picked ===== */
 .print-bar {
   display: flex;
   flex-wrap: wrap;
@@ -683,14 +630,11 @@ body.picking .stat.selectable {
 .stat strong {
   font-size: clamp(28px, 2.6vw, 44px);
 } /* big amounts stay inside the card */
-.move-cell .btn,
-.move-cell .badge {
-  white-space: nowrap;
-}
 
 .move-filters {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  /* 210px so the datetime-local boxes show the whole date and time */
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 16px;
   align-items: end;
   margin-bottom: 16px;
@@ -750,6 +694,11 @@ body.picking .stat.selectable {
   color: #888;
 }
 .move-table .badge {
+  white-space: nowrap;
+}
+/* date and time are single values, never wrap them onto two lines */
+.move-table td:nth-child(2),
+.move-table td:nth-child(3) {
   white-space: nowrap;
 }
 
@@ -892,5 +841,12 @@ body.picking .stat.selectable {
   }
   .move-table .row-pick {
     display: none !important;
+  }
+}
+
+@media print {
+  /* the "Showing 1-68 of 68" line would not match the ticked rows on paper */
+  body.printing-move #moveCount {
+    display: none;
   }
 }
