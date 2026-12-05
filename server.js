@@ -1,3 +1,5 @@
+// the hotel works in Indian time; attendance dates and shift windows depend on it
+process.env.TZ = "Asia/Kolkata";
 const express = require("express");
 const session = require("express-session");
 const path = require("path");
