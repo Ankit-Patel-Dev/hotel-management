@@ -176,6 +176,9 @@ router.get("/", staffOnly, async (req, res) => {
                    -- this one as checked in, and it matches the report
                    (b.booking_status = 'Confirmed' AND b.checked_in_at IS NOT NULL
                     AND r.status = 'Occupied' AND b.check_in <= CURDATE()) AS checked_in,
+                   (b.booking_status = 'Confirmed' AND b.checked_in_at IS NOT NULL
+                    AND r.status = 'Occupied' AND b.check_in <= CURDATE()
+                    AND b.check_out > CURDATE()) AS early_checkout,
                    DATE_FORMAT(b.checked_in_at, '%d %b %Y, %h:%i %p') AS checked_in_at_text,
                    DATE_FORMAT(b.checked_out_at, '%d %b %Y, %h:%i %p') AS checked_out_at_text
             FROM bookings b

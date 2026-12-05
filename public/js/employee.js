@@ -24,7 +24,9 @@ function actionButtons(b) {
                '<button class="btn btn-danger btn-sm" data-action="staff-cancel" data-id="' + id + '">Cancel</button>';
     }
     if (state === "Checked-in") {
-        return '<button class="btn btn-gold btn-sm" data-action="checkout" data-id="' + id + '">Check-out</button>';
+        return '<button class="btn btn-gold btn-sm" data-action="checkout" data-id="' + id + '"' +
+               (Number(b.early_checkout) ? ' data-early="1" data-checkout="' + escapeHtml(b.check_out) + '"' : "") +
+               '>Check-out</button>';
     }
     return "-";
 }
@@ -104,6 +106,9 @@ if (rows) {
 
         const action = btn.dataset.action;
         if (action === "staff-cancel" && !confirm("Cancel this booking?")) return;
+        if (action === "checkout" && btn.dataset.early === "1") {
+            if (!confirm("Guest is booked until " + btn.dataset.checkout + ". Check out early?")) return;
+        }
 
         btn.disabled = true;
         try {

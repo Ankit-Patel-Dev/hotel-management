@@ -31,7 +31,8 @@ const EVENTS = `
         SELECT b.booking_id * 2 AS event_id, 'In' AS direction,
                b.checked_in_at AS event_date, b.checked_in_by AS acted_by,
                b.booking_id, c.name AS customer_name, r.room_number,
-               b.check_in, b.check_out, b.booking_date, b.booking_status
+               b.check_in, b.check_out, b.booking_date, b.booking_status,
+               b.checked_in_at, b.checked_out_at
         FROM bookings b
         JOIN customers c ON b.customer_id = c.customer_id
         JOIN rooms r ON b.room_id = r.room_id
@@ -40,7 +41,8 @@ const EVENTS = `
         SELECT b.booking_id * 2 + 1 AS event_id, 'Out' AS direction,
                b.checked_out_at AS event_date, b.checked_out_by AS acted_by,
                b.booking_id, c.name AS customer_name, r.room_number,
-               b.check_in, b.check_out, b.booking_date, b.booking_status
+               b.check_in, b.check_out, b.booking_date, b.booking_status,
+               b.checked_in_at, b.checked_out_at
         FROM bookings b
         JOIN customers c ON b.customer_id = c.customer_id
         JOIN rooms r ON b.room_id = r.room_id
@@ -92,6 +94,8 @@ router.get("/report", requireRole("admin", "manager"), async (req, res) => {
                     ev.acted_by, ev.customer_name, ev.room_number, ev.booking_id,
                     DATE_FORMAT(ev.check_in, '%d %b %Y') AS check_in,
                     DATE_FORMAT(ev.check_out, '%d %b %Y') AS check_out,
+                    DATE_FORMAT(ev.checked_in_at, '%d %b %Y') AS actual_in,
+                    DATE_FORMAT(ev.checked_out_at, '%d %b %Y') AS actual_out,
                     DATE_FORMAT(ev.booking_date, '%d %b %Y') AS booked_on,
                     ev.booking_status
              FROM ${EVENTS}${whereSql}

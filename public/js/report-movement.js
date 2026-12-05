@@ -125,7 +125,7 @@ const HEAD =
   "<thead><tr>" +
   '<th class="row-pick"><span class="visually-hidden">Print</span></th>' +
   "<th>Date</th><th>Time</th><th>In / Out</th><th>Checked by</th><th>Guest</th>" +
-  "<th>Room</th><th>Booking</th><th>Stay (check-in &rarr; check-out)</th>" +
+  "<th>Room</th><th>Booking</th><th>Actual stay (in &rarr; out)</th><th>Booked stay (in &rarr; out)</th>" +
   "<th>Booked on</th><th>Status</th>" +
   "</tr></thead>";
 
@@ -151,6 +151,7 @@ function moveRow(m) {
     "<td>" + escapeHtml(m.customer_name || "Unknown") + "</td>" +
     "<td>" + escapeHtml(m.room_number || "-") + "</td>" +
     "<td>#" + Number(m.booking_id) + "</td>" +
+    "<td>" + escapeHtml(m.actual_in || "-") + " &rarr; " + escapeHtml(m.actual_out || "still in house") + "</td>" +
     "<td>" + escapeHtml(m.check_in || "-") + " &rarr; " + escapeHtml(m.check_out || "-") + "</td>" +
     "<td>" + escapeHtml(m.booked_on || "-") + "</td>" +
     "<td>" + escapeHtml(m.booking_status || "-") + "</td>" +
@@ -192,7 +193,7 @@ function render() {
     moveList.innerHTML =
       '<table class="move-table">' +
       HEAD +
-      '<tbody><tr><td colspan="11" class="empty">No movements match these filters.</td></tr></tbody></table>';
+      '<tbody><tr><td colspan="12" class="empty">No movements match these filters.</td></tr></tbody></table>';
   } else {
     moveList.innerHTML =
       '<table class="move-table">' +
