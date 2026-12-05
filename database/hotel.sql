@@ -12,6 +12,14 @@ CREATE TABLE admins (
     email VARCHAR(100) UNIQUE
 );
 
+CREATE TABLE shifts (
+    shift_id INT AUTO_INCREMENT PRIMARY KEY,
+    shift_name VARCHAR(30) NOT NULL UNIQUE,
+    start_time TIME NOT NULL,
+    end_time TIME NOT NULL,
+    grace_minutes INT NOT NULL DEFAULT 15
+);
+
 CREATE TABLE employees (
     employee_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -24,7 +32,27 @@ CREATE TABLE employees (
     login_required BOOLEAN DEFAULT FALSE,
     joining_date DATE,
     salary DECIMAL(10,2),
-    status ENUM('Active', 'Terminated') DEFAULT 'Active'
+    status ENUM('Active', 'Terminated') DEFAULT 'Active',
+    shift_id INT NULL,
+    FOREIGN KEY (shift_id) REFERENCES shifts(shift_id)
+);
+
+CREATE TABLE attendance (
+    attendance_id INT AUTO_INCREMENT PRIMARY KEY,
+    employee_id INT NOT NULL,
+    shift_id INT NOT NULL,
+    attendance_date DATE NOT NULL,
+    check_in DATETIME NULL,
+    check_out DATETIME NULL,
+    late_minutes INT NOT NULL DEFAULT 0,
+    status ENUM('Present','Late','Half Day','Absent','On Leave') NOT NULL,
+    marked_by VARCHAR(100) NOT NULL,
+    edited_by VARCHAR(100) NULL,
+    edited_at DATETIME NULL,
+    note VARCHAR(200) NULL,
+    FOREIGN KEY (employee_id) REFERENCES employees(employee_id),
+    FOREIGN KEY (shift_id) REFERENCES shifts(shift_id),
+    UNIQUE (employee_id, attendance_date)
 );
 
 CREATE TABLE customers (
@@ -106,6 +134,11 @@ CREATE TABLE service_usage (
 );
 
 -- ---------- Sample data ----------
+
+INSERT INTO shifts (shift_name, start_time, end_time, grace_minutes) VALUES
+('Morning', '06:00:00', '14:00:00', 15),
+('Evening', '14:00:00', '22:00:00', 15),
+('Night',   '22:00:00', '06:00:00', 15);
 
 INSERT INTO room_types (type_name, price_per_night, capacity, description) VALUES
 ('Standard', 6000.00, 2, 'Comfortable room with AC, TV and free Wi-Fi.'),

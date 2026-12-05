@@ -60,14 +60,24 @@ async function loadEmployee(req, res) {
     return rows[0];
 }
 
+// returns the numeric shift_id if it exists in shifts, otherwise null
+async function validShiftId(value) {
+    const id = parseInt(value, 10);
+    if (!Number.isInteger(id) || id <= 0) return null;
+    const [rows] = await db.query("SELECT shift_id FROM shifts WHERE shift_id = ?", [id]);
+    return rows.length > 0 ? id : null;
+}
+
 // GET /api/employees  (never sends password_hash)
 router.get("/", async (req, res) => {
     try {
         const [rows] = await db.query(
-            `SELECT employee_id, name, phone, email, department, designation, username,
-                    login_required, DATE_FORMAT(joining_date, '%Y-%m-%d') AS joining_date,
-                    salary, status
-             FROM employees ORDER BY status, employee_id`
+            `SELECT e.employee_id, e.name, e.phone, e.email, e.department, e.designation, e.username,
+                    e.login_required, DATE_FORMAT(e.joining_date, '%Y-%m-%d') AS joining_date,
+                    e.salary, e.status, e.shift_id, s.shift_name
+             FROM employees e
+             LEFT JOIN shifts s ON s.shift_id = e.shift_id
+             ORDER BY e.status, e.employee_id`
         );
         res.json(rows);
     } catch (err) {
@@ -112,6 +122,15 @@ router.post("/", async (req, res) => {
     const needsLogin = loginRoles.includes(designation);
 
     try {
+        let shiftId = null;
+        if (req.body.shift_id !== undefined && req.body.shift_id !== null && String(req.body.shift_id).trim() !== "") {
+            shiftId = await validShiftId(req.body.shift_id);
+            if (!shiftId) return res.status(400).json({ error: "Choose a valid shift." });
+        } else {
+            const [morning] = await db.query("SELECT shift_id FROM shifts WHERE shift_name = 'Morning' LIMIT 1");
+            shiftId = morning.length > 0 ? morning[0].shift_id : null;
+        }
+
         if (needsLogin) {
             username = String(req.body.username || "").trim();
             const password = String(req.body.password || "");
@@ -137,10 +156,10 @@ router.post("/", async (req, res) => {
         await db.query(
             `INSERT INTO employees
              (name, phone, email, department, designation, username, password_hash,
-              login_required, joining_date, salary)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              login_required, joining_date, salary, shift_id)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [e.name, e.phone, e.email, e.department, e.designation, username, hash,
-             needsLogin, e.joining || new Date().toISOString().slice(0, 10), e.salary]
+             needsLogin, e.joining || new Date().toISOString().slice(0, 10), e.salary, shiftId]
         );
         res.status(201).json({ message: e.designation + " added." });
     } catch (err) {
@@ -175,8 +194,18 @@ router.put("/:id", async (req, res) => {
             hash = await bcrypt.hash(newPassword, 10);
         }
 
+        let shiftId = undefined;
+        if (req.body.shift_id !== undefined && req.body.shift_id !== null && String(req.body.shift_id).trim() !== "") {
+            shiftId = await validShiftId(req.body.shift_id);
+            if (!shiftId) return res.status(400).json({ error: "Choose a valid shift." });
+        }
+
         let sql = "UPDATE employees SET name = ?, phone = ?, email = ?, department = ?, joining_date = ?, salary = ?";
         const values = [e.name, e.phone, e.email, e.department, e.joining || emp.joining_date, e.salary];
+        if (shiftId !== undefined) {
+            sql += ", shift_id = ?";
+            values.push(shiftId);
+        }
         if (hash) {
             sql += ", password_hash = ?";
             values.push(hash);

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staff Attendance | Innova Hotel</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/dashboard.css" />
+  </head>
+  <body class="dash" data-roles="admin,manager">
+    <aside class="sidebar">
+      <a href="/index.html" class="logo">INNOVA<span>STAFF PORTAL</span></a>
+      <nav id="sideNav"></nav>
+      <div class="side-foot">
+        <p id="welcome"></p>
+        <button class="btn btn-gold" id="logoutBtn">Logout</button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <div class="dash-head">
+        <h1>Staff Attendance</h1>
+        <p>Mark or update daily staff attendance and review monthly hours</p>
+      </div>
+
+      <!-- inline mark / edit form -->
+      <div class="panel pay-panel no-print" id="editPanel" style="display: none">
+        <div class="panel-head"><h2 id="editTitle">Mark / Edit Attendance</h2></div>
+        <div class="form-message" id="editMessage"></div>
+        <p id="editEmpName" style="font-weight: 600; color: var(--navy); margin-bottom: 10px"></p>
+        <p class="report-note">For Present or Late the system works out Late from the shift start and grace.</p>
+
+        <div class="emp-form">
+          <div class="field">
+            <label for="editStatus">Status</label>
+            <select id="editStatus">
+              <option value="Present">Present</option>
+              <option value="Late">Late</option>
+              <option value="Half Day">Half Day</option>
+              <option value="Absent">Absent</option>
+              <option value="On Leave">On Leave</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="editArrival">Arrival (optional)</label>
+            <input type="datetime-local" id="editArrival" />
+            <small id="editArrivalHint" style="color: #888; margin-top: 4px"></small>
+          </div>
+          <div class="field">
+            <label for="editDeparture">Departure (optional)</label>
+            <input type="datetime-local" id="editDeparture" />
+          </div>
+          <div class="field">
+            <label for="editNote">Note (max 200 chars)</label>
+            <input type="text" id="editNote" maxlength="200" />
+          </div>
+        </div>
+
+        <button class="btn btn-gold" id="editSave" type="button">Save</button>
+        <button class="btn btn-outline-dark" id="editCancel" type="button">Cancel</button>
+      </div>
+
+      <!-- daily attendance -->
+      <div class="panel no-print" id="dailyPanel">
+        <div class="panel-head">
+          <h2>Daily Register</h2>
+          <div class="att-filters">
+            <div class="field">
+              <label for="staffDate">Date</label>
+              <input type="date" id="staffDate" />
+            </div>
+            <div class="field">
+              <label for="shiftFilter">Shift</label>
+              <select id="shiftFilter">
+                <option value="all">All Shifts</option>
+                <option value="Morning">Morning</option>
+                <option value="Evening">Evening</option>
+                <option value="Night">Night</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Shift</th>
+                <th>Status</th>
+                <th>In</th>
+                <th>Out</th>
+                <th>Late (min)</th>
+                <th>Marked by</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="staffRows">
+              <tr>
+                <td colspan="8" class="empty">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- monthly summary -->
+      <div class="panel" id="summaryPanel">
+        <div class="print-only" style="margin-bottom: 14px">
+          <h2>Innova Hotel - Attendance Summary</h2>
+          <p id="printMonth"></p>
+        </div>
+
+        <div class="panel-head">
+          <h2>Monthly Summary</h2>
+          <div class="att-filters no-print">
+            <div class="field">
+              <label for="summaryMonth">Month</label>
+              <input type="month" id="summaryMonth" />
+            </div>
+            <button class="btn btn-gold btn-sm" id="printSummaryBtn" type="button">Print</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Designation</th>
+                <th>Shift</th>
+                <th>Present</th>
+                <th>Late</th>
+                <th>Half Day</th>
+                <th>Absent</th>
+                <th>On Leave</th>
+                <th>Late min</th>
+                <th>Hours</th>
+              </tr>
+            </thead>
+            <tbody id="summaryRows">
+              <tr>
+                <td colspan="10" class="empty">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <script src="../js/guard.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script src="../js/room-info.js"></script>
+    <script src="../js/staff-attendance.js"></script>
+  </body>
+</html>
