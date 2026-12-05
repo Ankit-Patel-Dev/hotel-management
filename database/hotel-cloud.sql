@@ -11,7 +11,7 @@ CREATE TABLE admins (
     username VARCHAR(50) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     email VARCHAR(100) UNIQUE
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 
 CREATE TABLE shifts (
     shift_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -19,7 +19,7 @@ CREATE TABLE shifts (
     start_time TIME NOT NULL,
     end_time TIME NOT NULL,
     grace_minutes INT NOT NULL DEFAULT 15
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 
 CREATE TABLE employees (
     employee_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -36,7 +36,7 @@ CREATE TABLE employees (
     status ENUM('Active', 'Terminated') DEFAULT 'Active',
     shift_id INT NULL,
     FOREIGN KEY (shift_id) REFERENCES shifts(shift_id)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 
 CREATE TABLE attendance (
     attendance_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -54,7 +54,7 @@ CREATE TABLE attendance (
     FOREIGN KEY (employee_id) REFERENCES employees(employee_id),
     FOREIGN KEY (shift_id) REFERENCES shifts(shift_id),
     UNIQUE (employee_id, attendance_date)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 
 CREATE TABLE customers (
     customer_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -65,7 +65,7 @@ CREATE TABLE customers (
     address TEXT,
     id_proof_type VARCHAR(50),
     id_proof_number VARCHAR(100)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 
 CREATE TABLE room_types (
     room_type_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -73,7 +73,7 @@ CREATE TABLE room_types (
     price_per_night DECIMAL(10,2) NOT NULL,
     capacity INT NOT NULL,
     description TEXT
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 
 CREATE TABLE rooms (
     room_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -82,7 +82,7 @@ CREATE TABLE rooms (
     floor INT NOT NULL,
     status ENUM('Available', 'Occupied', 'Maintenance') DEFAULT 'Available',
     FOREIGN KEY (room_type_id) REFERENCES room_types(room_type_id)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 
 CREATE TABLE bookings (
     booking_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -100,7 +100,7 @@ CREATE TABLE bookings (
     FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
     FOREIGN KEY (room_id) REFERENCES rooms(room_id),
     CHECK (check_out > check_in)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 
 CREATE TABLE payments (
     payment_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -114,7 +114,7 @@ CREATE TABLE payments (
     razorpay_payment_id VARCHAR(50) NULL UNIQUE,
     razorpay_signature VARCHAR(255) NULL,
     FOREIGN KEY (booking_id) REFERENCES bookings(booking_id)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 
 CREATE TABLE services (
     service_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -122,7 +122,7 @@ CREATE TABLE services (
     price DECIMAL(10,2) NOT NULL,
     description TEXT,
     status ENUM('Available', 'Unavailable') DEFAULT 'Available'
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 
 CREATE TABLE service_usage (
     usage_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -132,7 +132,7 @@ CREATE TABLE service_usage (
     usage_date DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (booking_id) REFERENCES bookings(booking_id),
     FOREIGN KEY (service_id) REFERENCES services(service_id)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 
 -- ---------- Sample data ----------
 

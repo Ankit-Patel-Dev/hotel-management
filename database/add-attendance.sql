@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS shifts (
   start_time TIME NOT NULL,
   end_time TIME NOT NULL,
   grace_minutes INT NOT NULL DEFAULT 15
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 
 CREATE TABLE IF NOT EXISTS attendance (
   attendance_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS attendance (
   FOREIGN KEY (employee_id) REFERENCES employees(employee_id),
   FOREIGN KEY (shift_id) REFERENCES shifts(shift_id),
   UNIQUE (employee_id, attendance_date)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE=1 */;
 
 -- TiDB checks every clause against the original table: one statement each.
 -- Note: if employees.shift_id already exists, these two ALTER statements fail
