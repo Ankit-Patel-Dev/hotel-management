@@ -130,6 +130,11 @@
     margin-top: 5px;
 }
 
+.auth-btn:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
 .auth-switch {
     margin-top: 22px;
     text-align: center;

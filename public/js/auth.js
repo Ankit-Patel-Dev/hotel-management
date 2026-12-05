@@ -43,6 +43,33 @@ async function postJson(url, data) {
     return { ok: response.ok, body: body };
 }
 
+// shared submit helper: shows progress while waiting, then redirects with a banner
+async function submitAuth(form, url, data, pendingLabel, fallbackError, getTarget) {
+    const button = form.querySelector("button[type=submit]");
+    const defaultLabel = button.textContent;
+    button.disabled = true;
+    button.textContent = pendingLabel;
+
+    try {
+        const result = await postJson(url, data);
+        if (result.ok) {
+            button.textContent = "Redirecting...";
+            showMessage((result.body.message || "Success.") + " Redirecting...", "success-box");
+            setTimeout(function () {
+                window.location.href = getTarget(result.body);
+            }, 800);
+        } else {
+            showMessage(result.body.error || fallbackError, "error-box");
+            button.disabled = false;
+            button.textContent = defaultLabel;
+        }
+    } catch (err) {
+        showMessage("Could not reach the server.", "error-box");
+        button.disabled = false;
+        button.textContent = defaultLabel;
+    }
+}
+
 // page to open after login (set by the Book Now button), only simple local pages
 function getNext() {
     const next = new URLSearchParams(window.location.search).get("next");
@@ -82,21 +109,14 @@ if (loginForm) {
         }
         if (!ok) return;
 
-        const button = loginForm.querySelector("button[type=submit]");
-        button.disabled = true;
-
-        try {
-            const result = await postJson("/api/auth/login", { email: email, password: password });
-            if (result.ok) {
-                window.location.href = getNext() || "/" + result.body.redirect;
-            } else {
-                showMessage(result.body.error || "Login failed.", "error-box");
-                button.disabled = false;
-            }
-        } catch (err) {
-            showMessage("Could not reach the server.", "error-box");
-            button.disabled = false;
-        }
+        await submitAuth(
+            loginForm,
+            "/api/auth/login",
+            { email: email, password: password },
+            "Logging in...",
+            "Login failed.",
+            function (body) { return getNext() || "/" + body.redirect; }
+        );
     });
 }
 
@@ -125,21 +145,14 @@ if (staffForm) {
         }
         if (!ok) return;
 
-        const button = staffForm.querySelector("button[type=submit]");
-        button.disabled = true;
-
-        try {
-            const result = await postJson("/api/auth/staff-login", { username: username, password: password });
-            if (result.ok) {
-                window.location.href = "/" + result.body.redirect;
-            } else {
-                showMessage(result.body.error || "Login failed.", "error-box");
-                button.disabled = false;
-            }
-        } catch (err) {
-            showMessage("Could not reach the server.", "error-box");
-            button.disabled = false;
-        }
+        await submitAuth(
+            staffForm,
+            "/api/auth/staff-login",
+            { username: username, password: password },
+            "Logging in...",
+            "Login failed.",
+            function (body) { return "/" + body.redirect; }
+        );
     });
 }
 
@@ -180,26 +193,13 @@ if (registerForm) {
         }
         if (!ok) return;
 
-        const button = registerForm.querySelector("button[type=submit]");
-        button.disabled = true;
-
-        try {
-            const result = await postJson("/api/auth/register", {
-                name: name, email: email, phone: phone, password: password
-            });
-
-            if (result.ok) {
-                showMessage(result.body.message + " Redirecting...", "success-box");
-                setTimeout(function () {
-                    window.location.href = getNext() || "/" + result.body.redirect;
-                }, 800);
-            } else {
-                showMessage(result.body.error || "Registration failed.", "error-box");
-                button.disabled = false;
-            }
-        } catch (err) {
-            showMessage("Could not reach the server.", "error-box");
-            button.disabled = false;
-        }
+        await submitAuth(
+            registerForm,
+            "/api/auth/register",
+            { name: name, email: email, phone: phone, password: password },
+            "Creating account...",
+            "Registration failed.",
+            function (body) { return getNext() || "/" + body.redirect; }
+        );
     });
 }
