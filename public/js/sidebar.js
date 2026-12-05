@@ -33,6 +33,8 @@
             ["Rooms", "/admin/rooms.html", all],
             ["Room Types", "/admin/room-types.html", ["admin"]],
             ["Employees", "/admin/employees.html", ["admin", "manager"]],
+            ["My Attendance", "/employee/my-attendance.html", ["manager", "receptionist"]],
+            ["Staff Attendance", "/admin/staff-attendance.html", ["admin", "manager"]],
             ["Reports", "/admin/reports.html", ["admin", "manager"]],
             ["Service Catalog", "/admin/services.html", ["admin", "manager"]]
         ];

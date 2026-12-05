@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Attendance | Innova Hotel</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/dashboard.css" />
+  </head>
+  <body class="dash" data-roles="manager,receptionist">
+    <aside class="sidebar">
+      <a href="/index.html" class="logo">INNOVA<span>STAFF PORTAL</span></a>
+      <nav id="sideNav"></nav>
+      <div class="side-foot">
+        <p id="welcome"></p>
+        <button class="btn btn-gold" id="logoutBtn">Logout</button>
+      </div>
+    </aside>
+
+    <main class="dash-main">
+      <div class="dash-head">
+        <h1>My Attendance</h1>
+        <p>Mark your shift check-in, check-out and view your monthly log</p>
+      </div>
+
+      <!-- Today panel -->
+      <div class="panel pay-panel">
+        <div class="panel-head"><h2>Today</h2></div>
+        <div class="att-today">
+          <div>
+            <p class="att-shift" id="shiftText">Loading shift...</p>
+            <p class="att-date" id="todayDateText"></p>
+          </div>
+          <div class="att-actions">
+            <button class="btn btn-gold" id="markInBtn" type="button" disabled>Mark In</button>
+            <button class="btn btn-outline-dark" id="markOutBtn" type="button" style="display: none" disabled>Mark Out</button>
+          </div>
+        </div>
+        <p class="att-msg" id="todayMsg"></p>
+      </div>
+
+      <!-- Monthly stats -->
+      <div class="stat-grid" style="margin-top: 25px">
+        <div class="stat"><strong id="stPresent">-</strong><span>Present</span></div>
+        <div class="stat"><strong id="stLate">-</strong><span>Late</span></div>
+        <div class="stat"><strong id="stHalfDay">-</strong><span>Half Day</span></div>
+        <div class="stat"><strong id="stAbsent">-</strong><span>Absent</span></div>
+        <div class="stat"><strong id="stOnLeave">-</strong><span>On Leave</span></div>
+        <div class="stat"><strong id="stLateMin">-</strong><span>Total late min</span></div>
+      </div>
+
+      <!-- Monthly attendance log -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Attendance History</h2>
+          <div class="att-filters">
+            <div class="field">
+              <label for="attMonth">Month</label>
+              <input type="month" id="attMonth" />
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Shift</th>
+                <th>Status</th>
+                <th>In</th>
+                <th>Out</th>
+                <th>Late (min)</th>
+                <th>Hours</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+            <tbody id="attRows">
+              <tr>
+                <td colspan="8" class="empty">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <script src="../js/guard.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script src="../js/room-info.js"></script>
+    <script src="../js/my-attendance.js"></script>
+  </body>
+</html>

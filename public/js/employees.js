@@ -5,6 +5,7 @@ const message = document.getElementById("empMessage");
 const nameInput = document.getElementById("empName");
 const designation = document.getElementById("empDesignation");
 const department = document.getElementById("empDepartment");
+const shiftSelect = document.getElementById("empShift");
 const phone = document.getElementById("empPhone");
 const email = document.getElementById("empEmail");
 const joining = document.getElementById("empJoining");
@@ -13,6 +14,7 @@ const username = document.getElementById("empUsername");
 const password = document.getElementById("empPassword");
 
 let employees = [];
+let shifts = [];
 let filter = "all";
 let editingId = null;
 let myRole = "";
@@ -53,6 +55,7 @@ function rowHtml(e) {
             "<td>" + escapeHtml(e.name) + "<br><small>" + escapeHtml(e.email || e.phone || "") + "</small></td>" +
             "<td>" + escapeHtml(e.designation) + login + "</td>" +
             "<td>" + escapeHtml(e.department || "-") + "</td>" +
+            "<td>" + escapeHtml(e.shift_name || "-") + "</td>" +
             "<td>" + (e.joining_date || "-") + "</td>" +
             "<td>" + (e.salary === null ? "-" : rupees(e.salary)) + "</td>" +
             '<td><span class="badge badge-' + e.status.toLowerCase() + '">' + e.status + "</span></td>" +
@@ -67,8 +70,23 @@ function showRows() {
         : employees.filter(function (e) { return e.status === filter; });
 
     rows.innerHTML = list.length === 0
-        ? '<tr><td colspan="8" class="empty">No employees found.</td></tr>'
+        ? '<tr><td colspan="9" class="empty">No employees found.</td></tr>'
         : list.map(rowHtml).join("");
+}
+
+async function loadShifts() {
+    try {
+        const response = await fetch("/api/attendance/shifts");
+        if (!response.ok) return;
+        shifts = await response.json();
+        shiftSelect.innerHTML = shifts.map(function (s) {
+            return '<option value="' + s.shift_id + '">' +
+                escapeHtml(s.shift_name + " (" + s.start_time + " - " + s.end_time + ")") +
+                "</option>";
+        }).join("");
+    } catch (err) {
+        shiftSelect.innerHTML = "";
+    }
 }
 
 async function loadEmployees() {
@@ -78,7 +96,7 @@ async function loadEmployees() {
         employees = await response.json();
         showRows();
     } catch (err) {
-        rows.innerHTML = '<tr><td colspan="8" class="empty">Could not load employees.</td></tr>';
+        rows.innerHTML = '<tr><td colspan="9" class="empty">Could not load employees.</td></tr>';
     }
 }
 
@@ -104,6 +122,9 @@ function openForm(emp) {
     nameInput.value = emp ? emp.name : "";
     designation.value = emp ? emp.designation : "Receptionist";
     department.value = emp ? (emp.department || "") : departments[designation.value];
+    const morning = shifts.find(function (s) { return s.shift_name === "Morning"; });
+    const defaultShiftId = morning ? morning.shift_id : (shifts[0] ? shifts[0].shift_id : "");
+    shiftSelect.value = emp && emp.shift_id ? String(emp.shift_id) : String(defaultShiftId);
     phone.value = emp ? (emp.phone || "") : "";
     email.value = emp ? (emp.email || "") : "";
     joining.value = emp ? (emp.joining_date || "") : "";
@@ -147,6 +168,7 @@ async function saveEmployee() {
         name: nameInput.value,
         designation: designation.value,
         department: department.value,
+        shift_id: shiftSelect.value,
         phone: phone.value,
         email: email.value,
         joining_date: joining.value,
@@ -188,6 +210,7 @@ async function changeStatus(id, action, question) {
     } catch (err) {
         alert("Could not reach the server.");
     }
+    await loadShifts();
     loadEmployees();
 }
 
@@ -243,6 +266,7 @@ async function init() {
         showRows();
     });
 
+    await loadShifts();
     loadEmployees();
 }
 

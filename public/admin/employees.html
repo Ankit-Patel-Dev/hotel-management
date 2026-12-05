@@ -52,6 +52,10 @@
             <input type="text" id="empDepartment" />
           </div>
           <div class="field">
+            <label for="empShift">Shift</label>
+            <select id="empShift"></select>
+          </div>
+          <div class="field">
             <label for="empPhone">Phone</label>
             <input type="tel" id="empPhone" maxlength="10" />
           </div>
@@ -120,6 +124,7 @@
                 <th>Name</th>
                 <th>Designation</th>
                 <th>Department</th>
+                <th>Shift</th>
                 <th>Joined</th>
                 <th>Salary</th>
                 <th>Status</th>
@@ -128,7 +133,7 @@
             </thead>
             <tbody id="empRows">
               <tr>
-                <td colspan="8" class="empty">Loading...</td>
+                <td colspan="9" class="empty">Loading...</td>
               </tr>
             </tbody>
           </table>
