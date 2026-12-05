@@ -22,38 +22,12 @@
     </aside>
 
     <main class="dash-main">
-      <!-- only visible on paper -->
-      <div class="print-only" id="printHeader">
-        <h2>Innova Hotel - Report</h2>
-        <p id="printStamp"></p>
-      </div>
-
       <div class="dash-head">
         <h1>Reports</h1>
-        <p>Revenue, occupancy and guest activity</p>
-      </div>
-
-      <!-- date and time window for every card on this page -->
-      <div class="range-bar no-print" id="rangeBar">
-        <div class="field">
-          <label for="repFrom">From (date and time)</label>
-          <input type="datetime-local" id="repFrom" />
-        </div>
-        <div class="field">
-          <label for="repTo">To (date and time)</label>
-          <input type="datetime-local" id="repTo" />
-        </div>
-        <div class="range-actions">
-          <button class="btn btn-gold btn-sm" id="repApply" type="button">Apply</button>
-          <button class="btn btn-outline-dark btn-sm" id="repReset" type="button">Reset</button>
-        </div>
-      </div>
-
-      <!-- tick the cards you want, then print only those -->
-      <div class="print-bar no-print" id="printBar">
-        <button class="btn btn-outline-dark btn-sm" id="selectAllBtn" type="button">Select</button>
-        <button class="btn btn-gold btn-sm" id="printSelectedBtn" type="button" disabled>Print selected (0)</button>
-        <span class="report-note">Press Select to tick the cards you want, then print only those.</span>
+        <p>
+          Revenue, occupancy and guest activity
+          <button class="btn btn-outline-dark btn-sm no-print" id="printBtn" style="margin-left: 12px">Print</button>
+        </p>
       </div>
 
       <p id="reportError" class="empty" role="alert" hidden style="color: #c0392b"></p>
@@ -63,7 +37,7 @@
         <div class="stat"><strong id="kMonth">-</strong><span>This month</span></div>
         <div class="stat"><strong id="kOutstanding">-</strong><span>Outstanding</span></div>
         <div class="stat"><strong id="kBookings">-</strong><span>Total bookings</span></div>
-        <div class="stat"><strong id="kOccupancy">-</strong><span>Occupancy, period</span></div>
+        <div class="stat"><strong id="kOccupancy">-</strong><span>Occupancy, 30 days</span></div>
       </div>
 
       <div class="report-grid">
@@ -89,7 +63,7 @@
 
         <div class="panel">
           <div class="panel-head"><h2>Occupancy and Status</h2></div>
-          <p class="report-note">Rooms booked inside the selected date range, out of all rooms that can be sold.</p>
+          <p class="report-note">Rooms booked over the last 30 days, out of all rooms that can be sold.</p>
           <div class="big-number" id="occupancyBig">-</div>
           <p class="report-note" style="margin-top: 18px">Rooms right now</p>
           <div class="badge-row" id="roomStatus"></div>
@@ -123,61 +97,11 @@
           </div>
         </div>
       </div>
-
-      <!-- every time a guest or staff member goes in or out -->
-      <div class="panel" id="movePanel">
-        <div class="panel-head">
-          <h2>Guest and Staff Movement</h2>
-          <!-- this section has its own select and print buttons -->
-          <div class="move-tools no-print">
-            <button class="btn btn-outline-dark btn-sm" id="moveSelectBtn" type="button">Select</button>
-            <button class="btn btn-gold btn-sm" id="movePrintBtn" type="button" disabled>Print selected (0)</button>
-            <span class="move-pager" id="movePager"></span>
-            <button class="btn btn-outline-dark btn-sm" id="movePrev" type="button" aria-label="Previous page">&lsaquo;</button>
-            <button class="btn btn-outline-dark btn-sm" id="moveNext" type="button" aria-label="Next page">&rsaquo;</button>
-          </div>
-        </div>
-        <p class="report-note">Every time a guest or a staff member goes in or out of the hotel, newest first.</p>
-
-        <div class="move-filters no-print">
-          <div class="field">
-            <label for="moveSearch">Search</label>
-            <input type="text" id="moveSearch" placeholder="Name, room, booking or recorded by" />
-          </div>
-          <div class="field">
-            <label for="moveType">Who</label>
-            <select id="moveType">
-              <option value="all">Guests and staff</option>
-              <option value="guest">Guests only</option>
-              <option value="staff">Staff only</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="moveFrom">From (date and time)</label>
-            <input type="datetime-local" id="moveFrom" />
-          </div>
-          <div class="field">
-            <label for="moveTo">To (date and time)</label>
-            <input type="datetime-local" id="moveTo" />
-          </div>
-          <div class="move-actions">
-            <button class="btn btn-gold btn-sm" id="moveApply" type="button">Apply</button>
-            <button class="btn btn-outline-dark btn-sm" id="moveClear" type="button">Clear</button>
-          </div>
-        </div>
-
-        <p class="report-note" id="moveCount"></p>
-        <p id="moveError" class="empty" role="alert" hidden style="color: #c0392b"></p>
-        <div class="table-wrap move-wrap" id="moveList"></div>
-        <div class="move-spin" id="moveSpin" hidden><span class="spin"></span>Loading all rows...</div>
-      </div>
     </main>
 
     <script src="../js/guard.js"></script>
     <script src="../js/sidebar.js"></script>
     <script src="../js/room-info.js"></script>
     <script src="../js/reports.js"></script>
-    <script src="../js/report-movement.js"></script>
-    <script src="../js/print-select.js"></script>
   </body>
 </html>
