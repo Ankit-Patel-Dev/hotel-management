@@ -12,9 +12,12 @@ router.get("/", async (req, res) => {
                     DATE_FORMAT(r.review_date, '%d %b %Y') AS review_date
              FROM reviews r
              JOIN customers c ON r.customer_id = c.customer_id
+             WHERE r.status = 'Visible'
              ORDER BY r.review_id DESC LIMIT 6`
         );
-        const [avg] = await db.query("SELECT ROUND(AVG(rating), 1) AS average, COUNT(*) AS total FROM reviews");
+        const [avg] = await db.query(
+            "SELECT ROUND(AVG(rating), 1) AS average, COUNT(*) AS total FROM reviews WHERE status = 'Visible'"
+        );
         res.json({ average: avg[0].average, total: avg[0].total, reviews: rows });
     } catch (err) {
         console.log(err);
@@ -55,6 +58,63 @@ router.post("/", requireRole("customer"), async (req, res) => {
     } catch (err) {
         console.log(err);
         res.status(500).json({ error: "Could not save your review." });
+    }
+});
+
+const staffReview = requireRole("admin", "manager");
+
+// GET /api/reviews/all (admin, manager: every review, hidden ones too)
+router.get("/all", staffReview, async (req, res) => {
+    try {
+        const [rows] = await db.query(
+            `SELECT r.review_id, r.booking_id, r.rating, r.comment, r.status,
+                    DATE_FORMAT(r.review_date, '%d %b %Y') AS review_date,
+                    c.name AS customer_name, rt.type_name, rm.room_number
+             FROM reviews r
+             JOIN customers c ON r.customer_id = c.customer_id
+             JOIN bookings b ON r.booking_id = b.booking_id
+             JOIN rooms rm ON b.room_id = rm.room_id
+             JOIN room_types rt ON rm.room_type_id = rt.room_type_id
+             ORDER BY r.review_id DESC`
+        );
+        const [sum] = await db.query(
+            `SELECT COUNT(*) AS total,
+                    ROUND(AVG(CASE WHEN status = 'Visible' THEN rating END), 1) AS average,
+                    COALESCE(SUM(status = 'Hidden'), 0) AS hidden
+             FROM reviews`
+        );
+        res.json({ total: sum[0].total, average: sum[0].average, hidden: Number(sum[0].hidden), reviews: rows });
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({ error: "Could not load reviews." });
+    }
+});
+
+// PUT /api/reviews/:id/status (admin, manager: hide or show a review)
+router.put("/:id/status", staffReview, async (req, res) => {
+    try {
+        const status = req.body.status;
+        if (status !== "Visible" && status !== "Hidden") {
+            return res.status(400).json({ error: "Status must be Visible or Hidden." });
+        }
+        const [result] = await db.query("UPDATE reviews SET status = ? WHERE review_id = ?", [status, req.params.id]);
+        if (result.affectedRows === 0) return res.status(404).json({ error: "Review not found." });
+        res.json({ message: status === "Hidden" ? "Review hidden." : "Review is visible again." });
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({ error: "Could not update the review." });
+    }
+});
+
+// DELETE /api/reviews/:id (admin only)
+router.delete("/:id", requireRole("admin"), async (req, res) => {
+    try {
+        const [result] = await db.query("DELETE FROM reviews WHERE review_id = ?", [req.params.id]);
+        if (result.affectedRows === 0) return res.status(404).json({ error: "Review not found." });
+        res.json({ message: "Review deleted." });
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({ error: "Could not delete the review." });
     }
 });
 

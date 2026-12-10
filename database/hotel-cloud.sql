@@ -169,6 +169,7 @@ CREATE TABLE reviews (
     customer_id INT NOT NULL,
     rating TINYINT NOT NULL,          -- 1 to 5 stars
     comment VARCHAR(500) NULL,
+    status ENUM('Visible', 'Hidden') NOT NULL DEFAULT 'Visible',  -- Hidden reviews are not shown on the website
     review_date DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (booking_id) REFERENCES bookings(booking_id),
     FOREIGN KEY (customer_id) REFERENCES customers(customer_id),

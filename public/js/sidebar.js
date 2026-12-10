@@ -36,6 +36,7 @@
             ["My Attendance", "/employee/my-attendance.html", ["manager", "receptionist"]],
             ["Staff Attendance", "/admin/staff-attendance.html", ["admin", "manager"]],
             ["Reports", "/admin/reports.html", ["admin", "manager"]],
+            ["Reviews", "/admin/reviews.html", ["admin", "manager"]],
             ["Service Catalog", "/admin/services.html", ["admin", "manager"]]
         ];
 
