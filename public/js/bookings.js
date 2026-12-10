@@ -25,6 +25,10 @@ async function loadBookings() {
                         '<span class="badge badge-' + b.booking_status.toLowerCase() + '">' + b.booking_status + "</span>" +
                         '<p class="price">' + rupees(b.total) + "</p>" +
                         (canCancel ? '<button class="btn btn-outline-dark cancel-btn" data-id="' + b.booking_id + '">Cancel</button>' : "") +
+                        (b.booking_status === "Completed" && !b.reviewed
+                            ? '<button class="btn btn-gold review-btn" data-id="' + b.booking_id + '">Write a review</button>'
+                            : "") +
+                        (b.reviewed ? '<p class="room-tag">Reviewed</p>' : "") +
                     "</div>" +
                 "</div>"
             );
@@ -38,6 +42,14 @@ async function loadBookings() {
                 const data = await res.json();
                 alert(data.message || data.error);
                 loadBookings();
+            });
+        });
+
+        // "Write a review" opens the pop-up card (see review-modal.js)
+        document.querySelectorAll(".review-btn").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                const roomText = btn.closest(".booking-card").querySelector("h3").textContent;
+                openReviewModal(btn.dataset.id, roomText, loadBookings);
             });
         });
     } catch (err) {

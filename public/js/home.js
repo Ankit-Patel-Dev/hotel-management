@@ -76,6 +76,25 @@ async function fixBookStayButton() {
     }
 }
 
+// show real guest reviews (the sample cards stay if there are none yet)
+async function loadReviews() {
+    try {
+        const res = await fetch("/api/reviews");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.reviews || data.reviews.length === 0) return;
+        document.getElementById("reviewCards").innerHTML = data.reviews.map(function (r) {
+            return '<div class="review"><p>' + "&#9733;".repeat(r.rating) + "&#9734;".repeat(5 - r.rating) +
+                   "</p><p>" + escapeHtml(r.comment || "") + "</p><h4>" + escapeHtml(r.customer_name) + "</h4></div>";
+        }).join("");
+        const heading = document.querySelector(".testimonials .tagline");
+        if (heading) heading.textContent = "Guest Reviews";
+    } catch (err) {
+        // server unreachable: keep the sample cards
+    }
+}
+
 loadHomeRooms();
 loadHomeServices();
 fixBookStayButton();
+loadReviews();

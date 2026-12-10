@@ -879,3 +879,140 @@ h3,
   padding-top: 0;
   padding-bottom: 0;
 }
+
+/* ---------- Review pop-up card ---------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(13, 21, 38, 0.72);
+  animation: modalFade 0.2s ease;
+}
+
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 36px 32px 28px;
+  text-align: center;
+  background: white;
+  border-top: 4px solid var(--gold);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+.modal-close {
+  position: absolute;
+  top: 8px;
+  right: 14px;
+  border: 0;
+  background: none;
+  font-size: 28px;
+  line-height: 1;
+  color: #888;
+  cursor: pointer;
+}
+
+.modal-card h3 {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 32px;
+  color: var(--navy);
+  margin: 4px 0;
+}
+
+.modal-sub {
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.star-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.star {
+  border: 0;
+  background: none;
+  font-size: 40px;
+  line-height: 1;
+  color: #d9d4c7;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.star.on {
+  color: var(--gold);
+}
+
+.star:hover {
+  transform: scale(1.15);
+}
+
+.star-label {
+  min-height: 24px;
+  margin: 4px 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--gold-dark);
+}
+
+.modal-card textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d9d4c7;
+  font-family: "Montserrat", sans-serif;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.modal-card textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+.char-count {
+  text-align: right;
+  font-size: 12px;
+  color: #888;
+}
+
+.modal-error {
+  min-height: 20px;
+  margin: 6px 0;
+  font-size: 13px;
+  color: #b3412f;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.modal-thanks {
+  padding: 20px 0;
+}
+
+.modal-thanks .tick {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: white;
+  font-size: 34px;
+  line-height: 64px;
+}
+
+@keyframes modalFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

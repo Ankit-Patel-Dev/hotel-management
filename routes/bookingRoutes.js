@@ -101,7 +101,8 @@ router.get("/my", requireRole("customer"), async (req, res) => {
                     DATE_FORMAT(b.check_out, '%Y-%m-%d') AS check_out,
                     DATEDIFF(b.check_out, b.check_in) AS nights,
                     r.room_number, rt.type_name, rt.price_per_night,
-                    DATEDIFF(b.check_out, b.check_in) * rt.price_per_night AS total
+                    DATEDIFF(b.check_out, b.check_in) * rt.price_per_night AS total,
+                    (SELECT COUNT(*) FROM reviews rv WHERE rv.booking_id = b.booking_id) AS reviewed
              FROM bookings b
              JOIN rooms r ON b.room_id = r.room_id
              JOIN room_types rt ON r.room_type_id = rt.room_type_id
